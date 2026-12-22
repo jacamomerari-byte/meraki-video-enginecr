@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { ease, tween } from "../lib/anim";
 import { frames, type Scene } from "../lib/edit";
 import type { Layout } from "../lib/layout";
@@ -11,7 +11,7 @@ export const Card = ({ scene, layout }: { scene: Extract<Scene, { kind: "card" }
   const frame = useCurrentFrame();
   const { bg, fg, accent } = tones[scene.tone];
   const { left, right, top, bottom, label, art, artLeft } = layout.card;
-  const alone = !scene.lines.length;
+  const alone = Boolean(scene.art) && !scene.lines.length;
   const start = frames(scene.start);
   const rule = tween(frame, [start, start + 14], [0, 1], ease.inOut);
   // Deriva mínima: la pausa respira y no parece un error de reproducción.
@@ -24,9 +24,13 @@ export const Card = ({ scene, layout }: { scene: Extract<Scene, { kind: "card" }
           <div style={{ marginTop: 26, height: 2, backgroundColor: accent, transformOrigin: "left", scale: `${rule} 1` }} />
         </div>
       )}
-      <div style={{ position: "absolute", left: left + (alone ? artLeft : 0), right, alignItems: alone ? "center" : "flex-start", top, bottom, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14, transformOrigin: "0 50%", scale: String(drift) }}>
+      <div style={{ position: "absolute", left: left + (alone ? artLeft : 0), right, alignItems: alone ? "center" : "flex-start", top: scene.images ? label : top, bottom: scene.images ? layout.height - layout.caption.top + 50 : bottom, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14, transformOrigin: "0 50%", scale: String(drift) }}>
         {scene.art && <Art name={scene.art} from={start} size={alone ? art : 420} fg={fg} accent={accent} />}
         <Lines lines={scene.lines} start={scene.start} size={116} fg={fg} accent={accent} />
+        {scene.images?.map(({ src, at }) => {
+          const p = tween(frame, [frames(at), frames(at) + 8], [0, 1], ease.out);
+          return <Img key={src} src={staticFile(src)} style={{ width: "100%", marginTop: 26, clipPath: `inset(0 0 ${(1 - p) * 100}% 0)` }} />;
+        })}
         {scene.note && (
           <div style={{ marginTop: 50, fontFamily: font.sans, fontSize: 52, color: fg, opacity: tween(frame, [start + 20, start + 28], [0, 1]) }}>{scene.note}</div>
         )}

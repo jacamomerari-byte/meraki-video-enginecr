@@ -9,7 +9,7 @@ type Base = { start: number; end: number };
 /** Tiempos de escena en segundos del video final. */
 export type Scene = Base &
   (
-    | { kind: "card"; tone: Tone; lines: Line[]; art?: ArtName; note?: string; captions?: boolean }
+    | { kind: "card"; tone: Tone; lines: Line[]; art?: ArtName; note?: string; captions?: boolean; images?: { src: string; at: number }[] }
     | { kind: "band"; tone: Tone; lines: Line[]; art?: { name: ArtName; at: number }[]; captions?: boolean }
     | { kind: "video"; zoom?: number; mono?: boolean }
   );
