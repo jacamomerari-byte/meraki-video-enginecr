@@ -22,7 +22,7 @@ Ejecutadas el 22 de diciembre de 2026 en un contenedor Linux x86_64 con 4 CPU, 1
 El audio de la transcripción fue una voz sintética limpia en español mexicano. **No demuestra** el rendimiento con voz humana, ruido o acento costarricense.
 
 ## Pruebas automáticas
-`npm test`: 23 de 23. Cubren paginación y traslado de subtítulos al reordenar, validación del plan de escenas, HDR (HLG) a SDR, encuadre explícito, balance de color, LUT, sonoridad y atenuación de música, imagen fija, protección del original, rechazo de entregas defectuosas y las 9 habilidades.
+`npm test`: 24 de 24. Cubren paginación y traslado de subtítulos al reordenar, validación del plan de escenas, HDR (HLG) a SDR, encuadre explícito, balance de color, LUT, sonoridad, atenuación de música y efectos, imagen fija, protección del original, rechazo de entregas defectuosas y las 9 habilidades.
 
 Las pruebas encontraron dos defectos reales en la mezcla, ya corregidos: la atenuación dependía del volumen de grabación, y `loudnorm` se quedaba en -15,5 LUFS con picos altos.
 

@@ -17,6 +17,7 @@ Un motor que recibe material desde el iPhone, propone una edición con criterio,
 | Control de calidad automático | Verificado, incluye caso de rechazo |
 | Encargar y revisar desde iPhone | Implementado mediante Claude y una página privada; falta que una persona lo confirme en el teléfono |
 | Montaje con tomas de cámara, reordenar tramos | Verificado con una toma real de 59 s |
+| Música original y efectos sincronizados | Verificado por medición; falta escucha humana |
 | Texto sin tapar cara ni manos | Verificado por medición en esa toma |
 | Subida directa de material, cola, biblioteca y aprobaciones en una app propia | Pendiente |
 | Imagen a video generativa | Bloqueado: requiere elegir y autorizar un proveedor |
@@ -54,7 +55,7 @@ MP4 + informe + hoja de contactos → aprobación humana
 ```text
 .claude/skills/   9 habilidades
 src/              composición de Remotion: theme, components, lib, data
-scripts/          doctor, render, qc, media, transcribe, subject_zones, check_overlap, setup-asr
+scripts/          doctor, render, qc, media, transcribe, subject_zones, check_overlap, soundtrack, setup-asr
 tests/            pruebas automáticas (material sintético generado al vuelo)
 docs/             resultados técnicos y evidencia de la prueba
 media/ out/       material y renders; ignorados por git
@@ -81,6 +82,7 @@ Fuentes: [repositorio de habilidades](https://github.com/remotion-dev/skills), [
 | DM Sans, Bodoni Moda | Fontsource | OFL, uso comercial permitido |
 | Chromium | Lo descarga Remotion o `MERAKI_BROWSER` | Libre |
 | sherpa-onnx (opcional) | 2.0.4 | Apache 2.0 |
+| FluidSynth y FluidR3 GM (música) | apt | LGPL 2.1 y MIT |
 | MediaPipe (opcional) | 1.5.0 | Apache 2.0 |
 | Modelo Parakeet TDT 0.6b v3 (opcional) | int8, 466 MB | CC BY 4.0: exige atribución a NVIDIA |
 
@@ -94,7 +96,7 @@ Ningún servicio de pago contratado. Ninguna credencial utilizada.
 | D-03 | Fuentes dentro del paquete | El render no depende de la red |
 | D-04 | No copiar las habilidades de Remotion | El repositorio es público y su copia no incluye archivo de licencia. Se instalan con un comando cuando se apruebe |
 | D-05 | Ningún video en git, ni siquiera el propio | Repositorio público. Queda la hoja de contactos y el informe; el MP4 se regenera con `npm run render` |
-| D-06 | Reel piloto sin música ni efectos | No hay música con licencia; los efectos se usan solo si se piden |
+| D-06 | Música original compuesta por código y efectos propios | Sin costo ni licencias de terceros; se adapta a los cortes de cada pieza |
 | D-07 | Marca «ella es RUTH» en `src/theme.ts` | Libro v1.2. La primera prueba, no aprobada, se retiró |
 | D-08 | Licencia gratuita de Remotion | Empresa de 2 personas; revisar si supera 3 |
 | D-09 | El repositorio pasará a privado | Decidido; falta hacerlo en la configuración de GitHub |
@@ -112,7 +114,6 @@ Ningún servicio de pago contratado. Ninguna credencial utilizada.
 | Prioridad | Tarea | Fase | Depende de |
 |---|---|---|---|
 | P0 | Pasar el repositorio a privado | 1 | Titular de la cuenta |
-| P1 | Música con licencia | 2 | Elegir biblioteca |
 | P1 | Transcribir más de 60 s dividiendo por pausas | 2 | Ninguna |
 | P1 | Escenas reutilizables con parámetros y tokens por cliente | 2 | Segundo cliente |
 | P1 | Pruebas automáticas en cada cambio (GitHub Actions), sin material de clientes | 2 | Aprobación |
@@ -126,4 +127,4 @@ Ningún servicio de pago contratado. Ninguna credencial utilizada.
 1. Aprobar o corregir el reel piloto; con él se valida también la paleta y la tipografía del libro.
 2. Pasar el repositorio a privado.
 3. Enviar el original de cámara en alta resolución, si existe.
-4. Elegir música con licencia.
+4. Escuchar la mezcla en el altavoz del iPhone y con audífonos.

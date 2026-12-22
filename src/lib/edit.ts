@@ -23,6 +23,9 @@ export type Edit = {
   /** Palabras que van en Bodoni cursiva. */
   accents: string[];
   scenes: Scene[];
+  /** Música y efectos que compone scripts/soundtrack.py; Remotion no los usa. */
+  score?: { start: number; end: number; bars: number; mood: "groove" | "still" | "end" }[];
+  sfx?: { name: string; at: number; end?: number; gain?: number }[];
   /** Segundos sin toma al final. */
   tail: number;
 };

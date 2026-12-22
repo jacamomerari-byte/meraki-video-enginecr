@@ -16,6 +16,8 @@ const { values: opt, positionals } = parseArgs({
     lut: { type: "string" },
     mix: { type: "string", default: "0.6" },
     music: { type: "string" },
+    "music-level": { type: "string", default: "-22" },
+    sfx: { type: "string" },
     seconds: { type: "string", default: "4" },
     red: { type: "string", default: "1" },
     green: { type: "string", default: "1" },
@@ -85,7 +87,7 @@ const commands = {
 
   master([input, out]) {
     const hasVideo = probe(input).some((s) => s.codec_type === "video");
-    const inputs = ["-i", input, ...(opt.music ? ["-stream_loop", "-1", "-i", opt.music] : [])];
+    const inputs = ["-i", input, ...(opt.music ? ["-stream_loop", "-1", "-i", opt.music] : []), ...(opt.sfx ? ["-i", opt.sfx] : [])];
     const measure = (graph) => {
       const r = run("ffmpeg", ["-hide_banner", "-nostats", ...inputs, "-filter_complex", `${graph}loudnorm=print_format=json[a]`, "-map", "[a]", "-f", "null", "-"]);
       const m = JSON.parse(r.stderr.slice(r.stderr.lastIndexOf("{")));
@@ -94,10 +96,15 @@ const commands = {
     };
     let mix = "[0:a]aresample=48000[pre]";
     if (opt.music) {
-      // Voz a -16 y música a -28 LUFS antes de mezclar: el balance no depende de cómo se grabó cada una.
+      // Voz a -16 y música a su nivel antes de mezclar: el balance no depende de cómo se grabó cada una.
       const voice = -16 - Number(measure("[0:a]aresample=48000,").input_i);
-      const music = -28 - Number(measure("[1:a]atrim=0:60,aresample=48000,").input_i);
-      mix = `[0:a]aresample=48000,volume=${voice.toFixed(2)}dB,asplit[voz][llave];[1:a]aresample=48000,volume=${music.toFixed(2)}dB[m];[m][llave]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[bajo];[voz][bajo]amix=inputs=2:duration=first:normalize=0[pre]`;
+      const music = Number(opt["music-level"]) - Number(measure("[1:a]atrim=0:60,aresample=48000,").input_i);
+      mix = `[0:a]aresample=48000,volume=${voice.toFixed(2)}dB,asplit[voz][llave];[1:a]aresample=48000,volume=${music.toFixed(2)}dB[m];[m][llave]sidechaincompress=threshold=0.03:ratio=3:attack=20:release=400[bajo];[voz][bajo]amix=inputs=2:duration=first:normalize=0[pre]`;
+    }
+    if (opt.sfx) {
+      // Los efectos llegan ya nivelados y no se atenúan: son breves y están colocados a mano.
+      if (!opt.music) mix = `[0:a]aresample=48000,volume=${(-16 - Number(measure("[0:a]aresample=48000,").input_i)).toFixed(2)}dB[pre]`;
+      mix = `${mix.replace(/\[pre\]$/, "[base]")};[${opt.music ? 2 : 1}:a]aresample=48000[fx];[base][fx]amix=inputs=2:duration=first:normalize=0[pre]`;
     }
     // Ganancia + limitador de pico real (a 192 kHz). El limitador resta algo de sonoridad: se corrige midiendo.
     const chain = (gain) => `${mix};[pre]volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${10 ** (-2 / 20)}:attack=5:release=80:level=0,aresample=48000`;

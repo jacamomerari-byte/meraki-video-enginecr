@@ -73,6 +73,16 @@ test("master entrega -14 LUFS y la música cede ante la voz", () => {
   assert.ok(level(5.5) - level(1) >= 6, `con voz ${level(1)} dB, sin voz ${level(5.5)} dB`);
 });
 
+test("master coloca el efecto en su segundo exacto, con y sin música", () => {
+  ff("-f", "lavfi", "-i", "sine=f=2500:r=48000:d=0.2", "-af", "volume=-6dB,adelay=6000,apad=whole_dur=8", at("fx.wav"));
+  for (const music of [[], ["--music", at("musica.wav")]]) {
+    ok(media("master", at("voz.wav"), at("fx.m4a"), "--sfx", at("fx.wav"), ...music));
+    const level = (from: number) =>
+      Number(sh("ffmpeg", ["-hide_banner", "-ss", String(from), "-t", "0.15", "-i", at("fx.m4a"), "-af", "bandpass=f=2500:w=100,bandpass=f=2500:w=100,volumedetect", "-f", "null", "-"]).stderr.match(/mean_volume: (\S+)/)![1]);
+    assert.ok(level(6.03) - level(5.7) >= 20 && level(6.03) - level(6.5) >= 20, `${level(5.7)} ${level(6.03)} ${level(6.5)}`);
+  }
+});
+
 test("still acerca la imagen y dura lo pedido", () => {
   ff("-f", "lavfi", "-i", "color=white:s=1080x1920", "-vf", "drawbox=340:760:400:400:black:fill", "-frames:v", "1", at("img.png"));
   ok(media("still", at("img.png"), at("still.mp4"), "--seconds", "1", "--zoom", "1.5"));
