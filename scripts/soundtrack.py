@@ -3,8 +3,9 @@
 Uso: python3 scripts/soundtrack.py edit.json carpeta_salida  ->  music.wav y sfx.wav
 Requiere numpy, fluidsynth y fluid-soundfont-gm (apt, licencia MIT).
 edit.json aporta:
-  score: [{start, end, bars, mood: groove|still|end}]   secciones; cada una empieza en un corte
+  score: [{start, end, bars, mood: groove|stroll|still|end}]   secciones; cada una empieza en un corte
   sfx:   [{name, at, gain?, end?}]                      segundos del video final; gain en dB
+  transpose: semitonos para distinguir la música de cada pieza
 """
 import json
 import struct
@@ -26,14 +27,16 @@ CHORDS = {
     "Gm": (31, [53, 58, 60, 62]), "Cs": (24, [53, 58, 62, 64]),
 }
 GROOVE = ["F", "Dm", "Bb", "Cs", "Am", "Dm", "Gm", "Cs"]
+STROLL = ["Am", "Dm", "Gm", "Cs", "F", "Bb", "Gm", "Cs"]
 STILL = ["Dm", "Bb", "Gm", "Cs"]
 RHODES, BASS, PIANO, STRINGS, DRUMS = 0, 1, 2, 3, 9
 
 
-def compose(score):
+def compose(score, shift=0):
     notes = []  # (inicio, duración, canal, nota, intensidad)
 
     def play(at, length, ch, key, vel):
+        key += 0 if ch == DRUMS else shift
         at += rng.normal(0, 0.006)
         notes.append((max(at, 0), length, ch, key, int(np.clip(vel + rng.normal(0, 4), 1, 127))))
 
@@ -41,12 +44,12 @@ def compose(score):
         bars, bar = part["bars"], (part["end"] - part["start"]) / part["bars"]
         beat = bar / 4
         swing = beat * 0.62
-        loop = {"groove": GROOVE, "still": STILL, "end": ["F"]}[part["mood"]]
+        loop = {"groove": GROOVE, "stroll": STROLL, "still": STILL, "end": ["F"]}[part["mood"]]
         for i in range(bars):
             t = part["start"] + i * bar
             root, voicing = CHORDS[loop[i % len(loop)]]
             following = CHORDS[loop[(i + 1) % len(loop)]][0]
-            if part["mood"] == "groove":
+            if part["mood"] in ("groove", "stroll"):
                 hits = [(0, 1.4, 62), (beat + swing, 1.6, 54)] if i % 2 == 0 else [(swing, 1.2, 56), (2 * beat + swing, 1.2, 52)]
                 for at, length, vel in hits:
                     for key in voicing:
@@ -170,7 +173,25 @@ def lock(_):  # dos piezas que encajan
     return np.sin(2 * np.pi * 180 * t) * np.exp(-t * 28) + 0.6 * np.sin(2 * np.pi * 740 * t) * np.exp(-t * 40) + 0.6 * noise(0.3, 900, 3500) * np.exp(-t * 130)
 
 
-SFX = {"sweep": sweep, "thud": thud, "match": match, "shop": shop, "message": message, "lock": lock}
+def coin(_):  # moneda: cifras
+    out = np.zeros(int(0.8 * SR))
+    for at, freq, gain in [(0, 1975.5, 0.6), (0.07, 2637, 1)]:
+        b = bell(freq, 0.7, ((1, 1), (1.51, 0.4), (2.7, 0.2))) * gain
+        i = int(at * SR)
+        out[i : i + len(b)] += b
+    return out
+
+
+def tick(_):  # toque seco: elementos de una lista
+    t = clock(0.09)
+    return (np.sin(2 * np.pi * 1150 * t) + 0.4 * noise(0.09, 1500, 5000)) * np.exp(-t * 70) * np.minimum(t / 0.001, 1)
+
+
+def plate(_):  # loza sobre la mesa
+    return bell(1240, 0.5, ((1, 1), (2.32, 0.6), (4.1, 0.3))) * np.exp(-clock(0.5) * 9)
+
+
+SFX = {"coin": coin, "tick": tick, "plate": plate, "sweep": sweep, "thud": thud, "match": match, "shop": shop, "message": message, "lock": lock}
 
 
 def save(path, stereo):
@@ -186,7 +207,7 @@ def main():
     total = int(edit["score"][-1]["end"] * SR)
 
     mid, raw = out / "music.mid", out / "music.raw.wav"
-    mid.write_bytes(midi(compose(edit["score"])))
+    mid.write_bytes(midi(compose(edit["score"], edit.get("transpose", 0))))
     subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.6", "-r", str(SR), "-F", str(raw), SOUNDFONT, str(mid)], check=True, stdout=subprocess.DEVNULL)
     with wave.open(str(raw)) as w:
         music = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, 2) / 32768

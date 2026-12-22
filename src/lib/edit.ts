@@ -1,7 +1,8 @@
 import type { Caption } from "@remotion/captions";
 import type { Tone } from "../theme.ts";
+import type { LayoutName } from "./layout.ts";
 
-export type ArtName = "match" | "store" | "talk" | "align";
+export type ArtName = "match" | "store" | "talk" | "align" | "formats" | "budgets" | "bag" | "funnel" | "plates" | "cargo" | "contrast" | "hub" | "tower";
 export type Line = { text: string; style: "bold" | "regular" | "accent"; size?: number; at?: number };
 type Base = { start: number; end: number };
 
@@ -9,11 +10,15 @@ type Base = { start: number; end: number };
 export type Scene = Base &
   (
     | { kind: "card"; tone: Tone; lines: Line[]; art?: ArtName; note?: string; captions?: boolean }
-    | { kind: "band"; tone: Tone; lines: Line[]; art?: { name: ArtName; at: number }[] }
+    | { kind: "band"; tone: Tone; lines: Line[]; art?: { name: ArtName; at: number }[]; captions?: boolean }
     | { kind: "video"; zoom?: number; mono?: boolean }
   );
 
 export type Edit = {
+  /** Geometría de la pieza; por defecto, vertical con subtítulo arriba. */
+  layout?: LayoutName;
+  /** Segundos que dura el aviso de girar el teléfono (solo en horizontal). */
+  turnNotice?: number;
   /** Tramos del original, en el orden final. `src` es un archivo dentro de media/. */
   clips: { src: string; from: number; to: number }[];
   /** Subtítulos con tiempos del original. */
@@ -24,15 +29,15 @@ export type Edit = {
   accents: string[];
   scenes: Scene[];
   /** Música y efectos que compone scripts/soundtrack.py; Remotion no los usa. */
-  score?: { start: number; end: number; bars: number; mood: "groove" | "still" | "end" }[];
+  score?: { start: number; end: number; bars: number; mood: "groove" | "stroll" | "still" | "end" }[];
+  /** Semitonos que se desplaza la música. */
+  transpose?: number;
   sfx?: { name: string; at: number; end?: number; gain?: number }[];
   /** Segundos sin toma al final. */
   tail: number;
 };
 
 export const FPS = 30;
-/** Alto de la franja superior en escenas `band`. */
-export const BAND_TOP = 620;
 export const frames = (seconds: number) => Math.round(seconds * FPS);
 
 /** Tramos con su posición final en fotogramas enteros. */

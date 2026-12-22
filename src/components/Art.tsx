@@ -1,5 +1,6 @@
 import { useCurrentFrame } from "remotion";
 import { ease, tween } from "../lib/anim";
+import { font } from "../theme";
 import type { ArtName } from "../lib/edit";
 
 type Props = { from: number; fg: string; accent: string };
@@ -58,7 +59,120 @@ const Align = ({ from, fg, accent }: Props) => {
   );
 };
 
-const arts = { match: Match, store: Store, talk: Talk, align: Align };
+/** Aparición con crecimiento corto, sin rebote. */
+const usePop = (at: number) => tween(useCurrentFrame(), [at, at + 9], [0, 1]);
+
+const Formats = ({ from, fg, accent }: Props) => (
+  <>
+    <Draw d="M 30 90 L 110 90 L 110 230 L 30 230 Z" at={from} color={fg} />
+    <Draw d="M 58 140 L 88 160 L 58 180 Z" at={from + 8} color={accent} length={8} />
+    <Draw d="M 135 90 L 270 90 L 270 180 L 135 180 Z" at={from + 10} color={fg} />
+    <Draw d="M 150 168 L 185 128 L 208 152 L 224 138 L 256 168" at={from + 18} color={accent} />
+    <Draw d="M 135 205 L 270 205 L 270 320 L 135 320 Z" at={from + 20} color={fg} />
+    <Draw d="M 157 235 L 248 235 M 157 262 L 248 262 M 157 289 L 215 289" at={from + 28} color={accent} />
+  </>
+);
+
+/** Dos presupuestos: el segundo entra cuando se menciona (2,9 s después). */
+const Budgets = ({ from, fg, accent }: Props) => {
+  const [a, b] = [usePop(from + 3), usePop(from + 87)];
+  const label = { fontFamily: font.sans, fontWeight: 700, fontSize: 34, letterSpacing: "-0.02em", textAnchor: "middle" } as const;
+  return (
+    <>
+      <rect x={20} y={360 - 280 * a} width={115} height={280 * a} fill={accent} />
+      <text x={77} y={62} fill={fg} opacity={a} {...label}>+ $1000</text>
+      <rect x={165} y={360 - 140 * b} width={115} height={140 * b} fill={fg} />
+      <text x={222} y={202} fill={fg} opacity={b} {...label}>$500</text>
+      <path d="M 0 362 L 300 362" stroke={fg} {...pen} strokeWidth={4} />
+    </>
+  );
+};
+
+const Bag = ({ from, fg, accent }: Props) => (
+  <>
+    <Draw d="M 60 150 L 240 150 L 255 340 L 45 340 Z" at={from} color={fg} />
+    <Draw d="M 105 185 L 105 120 C 105 65 195 65 195 120 L 195 185" at={from + 9} color={accent} />
+  </>
+);
+
+const Funnel = ({ from, fg, accent }: Props) => {
+  const f = useCurrentFrame() - from;
+  return (
+    <>
+      <Draw d="M 35 150 L 265 150 L 178 255 L 178 340 L 122 340 L 122 255 Z" at={from} color={fg} />
+      {[85, 150, 215].map((x, i) => {
+        const p = ((f - 10 - i * 9) / 45) % 1;
+        const y = 70 + 200 * p;
+        return p > 0 && f > 10 ? <circle key={x} cx={x + (150 - x) * p} cy={y} r={11} fill={accent} opacity={Math.min(1, 6 * p, 6 * (1 - p))} /> : null;
+      })}
+    </>
+  );
+};
+
+/** Tres platos iguales: el estándar se repite. */
+const Plates = ({ from, fg, accent }: Props) => {
+  const pops = [usePop(from + 2), usePop(from + 14), usePop(from + 26)];
+  return pops.map((p, i) => (
+    <g key={i} transform={`translate(${-75 + i * 225} 200) scale(${0.85 + 0.15 * p})`} opacity={p} stroke={fg} {...pen}>
+      <circle r={92} />
+      <circle r={58} strokeWidth={4} />
+      <path d="M -26 14 C -26 -24 26 -24 26 14 Z" fill={accent} stroke="none" />
+    </g>
+  ));
+};
+
+const Cargo = ({ from, fg, accent }: Props) => (
+  <>
+    <Draw d="M 10 250 L 290 250 L 250 330 L 50 330 Z" at={from} color={fg} />
+    <Draw d="M 55 250 L 55 195 L 130 195 L 130 250 M 130 195 L 130 140 L 55 140 L 55 195 M 80 155 L 80 180 M 105 155 L 105 180 M 80 210 L 80 235 M 105 210 L 105 235" at={from + 8} color={accent} length={20} />
+    <Draw d="M 195 250 L 195 130 L 250 130 L 250 250 M 210 155 L 235 155" at={from + 14} color={fg} />
+  </>
+);
+
+/** Empresa y persona: dos formas que no encajan. */
+const Contrast = ({ from, fg, accent }: Props) => {
+  const p = tween(useCurrentFrame(), [from + 4, from + 34], [0, 1], ease.inOut);
+  return (
+    <>
+      <rect x={65 - 125 * p} y={115} width={170} height={170} fill={fg} />
+      <circle cx={150 + 125 * p} cy={200} r={88} fill={accent} />
+    </>
+  );
+};
+
+/** La matriz: un centro del que salen las piezas. */
+const Hub = ({ from, fg, accent }: Props) => {
+  const f = useCurrentFrame();
+  const center = usePop(from);
+  return (
+    <>
+      {[...Array(6)].map((_, i) => {
+        const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+        const at = from + 10 + i * 9;
+        const p = tween(f, [at, at + 12], [0, 1], ease.out);
+        const [x, y] = [150 + Math.cos(a) * 165 * p, 200 + Math.sin(a) * 165 * p];
+        return (
+          <g key={i} opacity={p > 0 ? 1 : 0}>
+            <path d={`M 150 200 L ${x} ${y}`} stroke={fg} {...pen} strokeWidth={5} />
+            <circle cx={x} cy={y} r={24 * p} fill={fg} />
+          </g>
+        );
+      })}
+      <circle cx={150} cy={200} r={62 * center} fill={accent} />
+    </>
+  );
+};
+
+/** Bloques apilados que se tambalean cada vez más. */
+const Tower = ({ from, fg, accent }: Props) => {
+  const f = useCurrentFrame() - from;
+  const sway = Math.sin(f / 6.5) * Math.min(1, f / 45);
+  return [0, 1, 2, 3].map((i) => (
+    <rect key={i} x={85} y={300 - i * 76} width={130} height={70} rx={4} fill={i % 2 ? accent : fg} transform={`rotate(${sway * i * 3.2} 150 370) translate(${sway * i * i * 4} 0)`} />
+  ));
+};
+
+const arts = { formats: Formats, budgets: Budgets, bag: Bag, funnel: Funnel, plates: Plates, cargo: Cargo, contrast: Contrast, hub: Hub, tower: Tower, match: Match, store: Store, talk: Talk, align: Align };
 
 /** Ilustraciones propias de línea sobre un lienzo de 300x400. */
 export const Art = ({ name, size, ...props }: { name: ArtName; size: number } & Props) => {

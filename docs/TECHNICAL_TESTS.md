@@ -22,7 +22,7 @@ Ejecutadas el 22 de diciembre de 2026 en un contenedor Linux x86_64 con 4 CPU, 1
 El audio de la transcripción fue una voz sintética limpia en español mexicano. **No demuestra** el rendimiento con voz humana, ruido o acento costarricense.
 
 ## Pruebas automáticas
-`npm test`: 24 de 24. Cubren paginación y traslado de subtítulos al reordenar, validación del plan de escenas, HDR (HLG) a SDR, encuadre explícito, balance de color, LUT, sonoridad, atenuación de música y efectos, imagen fija, protección del original, rechazo de entregas defectuosas y las 9 habilidades.
+`npm test`: 25 de 25. Cubren paginación y traslado de subtítulos al reordenar, validación del plan de escenas, HDR (HLG) a SDR, encuadre explícito, balance de color, LUT, sonoridad, atenuación de música y efectos, imagen fija, protección del original, rechazo de entregas defectuosas y las 9 habilidades.
 
 Las pruebas encontraron dos defectos reales en la mezcla, ya corregidos: la atenuación dependía del volumen de grabación, y `loudnorm` se quedaba en -15,5 LUFS con picos altos.
 
@@ -50,6 +50,9 @@ Render de 10 s que pasó el control técnico. La dirección visual no fue aproba
 | Color de marca medido en el MP4 | Burgundy 712D41 frente a 702C40 |
 
 El control detectó tres pantallas inmóviles y un roce de 1 px con el cabello; ambos se corrigieron en el diseño. La inspección visual encontró además un cruce del subtítulo con el título mientras la franja se movía, que el control no detectaba; ahora el subtítulo se oculta en ese movimiento y hay una prueba que lo cubre.
+
+## Transcripción de tomas largas
+Con un audio de 104 s, el modelo confundió español con inglés. `transcribe.py` ahora divide en las pausas y repite los tramos sospechosos. El texto final se contrastó con otros dos modelos fijados en español. Una cifra mal oída se corrigió así.
 
 ## Sin verificar
 - Reproducción en un iPhone físico y revisión del movimiento a velocidad real por una persona. Claude inspeccionó fotogramas, no video en movimiento.

@@ -3,20 +3,20 @@ import { useMemo } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { tween } from "../lib/anim";
 import { paginate } from "../lib/captions";
-import { font, safe } from "../theme";
+import { font } from "../theme";
 
 const HOLD_MS = 400;
-type Props = { captions: Caption[]; accents: string[]; top: number; tone: { fg: string; accent: string } };
+type Props = { captions: Caption[]; accents: string[]; box: { left: number; top: number; width: number; lines: number }; tone: { fg: string; accent: string } };
 
-/** Subtítulo de una línea: cada palabra aparece cuando se dice. */
-export const Subtitles = ({ captions, accents, top, tone }: Props) => {
+/** Subtítulo: cada palabra aparece cuando se dice. */
+export const Subtitles = ({ captions, accents, box, tone }: Props) => {
   const { fps } = useVideoConfig();
   const ms = (useCurrentFrame() / fps) * 1000;
   const pages = useMemo(() => paginate(captions), [captions]);
   const page = pages.find((p, i) => ms >= p.startMs - 40 && ms < Math.min(p.endMs + HOLD_MS, (pages[i + 1]?.startMs ?? Infinity) - 40));
   if (!page) return null;
   return (
-    <div style={{ position: "absolute", left: safe.left + 8, top, display: "flex", alignItems: "baseline", gap: 14, whiteSpace: "nowrap", fontFamily: font.sans, fontSize: 56, fontWeight: 400, lineHeight: 1.3, letterSpacing: "-0.01em", color: tone.fg }}>
+    <div style={{ position: "absolute", left: box.left, top: box.top, ...(box.lines > 1 && { width: box.width, flexWrap: "wrap" }), display: "flex", alignItems: "baseline", columnGap: 14, whiteSpace: "nowrap", fontFamily: font.sans, fontSize: 56, fontWeight: 400, lineHeight: 1.3, letterSpacing: "-0.01em", color: tone.fg }}>
       {page.words.map((w) => {
         const p = tween(ms, [w.startMs - 40, w.startMs + 160], [0, 1]);
         const accent = accents.includes(w.text.trim().replace(/[.,!?¿¡]/g, "").toLowerCase());

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { type Edit, mapCaptions, totalFrames, validateEdit } from "../src/lib/edit.ts";
-import { subtitlePosition } from "../src/lib/framing.ts";
+import { footageView, subtitlePosition } from "../src/lib/framing.ts";
+import { type Layout, layouts } from "../src/lib/layout.ts";
 
 const word = (text: string, startMs: number, endMs: number) => ({ text, startMs, endMs, timestampMs: null, confidence: null });
 const edit: Edit = {
@@ -25,7 +26,20 @@ test("rechaza escenas solapadas o fuera de rango", () => {
 
 test("el subtítulo se oculta mientras la franja se mueve y queda fuera de la toma después", () => {
   const band = { kind: "band", tone: "ivory", lines: [], start: 1, end: 3 } as const;
-  assert.equal(subtitlePosition(band, 31).visible, false);
-  assert.deepEqual(subtitlePosition(band, 60), { top: 520, visible: true });
-  assert.equal(subtitlePosition(band, 89).visible, false);
+  for (const layout of Object.values(layouts) as Layout[]) {
+    assert.equal(subtitlePosition(layout, band, 31).visible, false);
+    assert.equal(subtitlePosition(layout, band, 89).visible, false);
+    const line = subtitlePosition(layout, band, 60);
+    const view = footageView(layout, band, 60);
+    assert.equal(line.visible, true);
+    assert.ok(line.top + line.lines * 73 <= view.top || line.left + line.width <= view.left);
+  }
+});
+
+test("en una franja la toma llena la ventana sin dejar huecos", () => {
+  const band = { kind: "band", tone: "ivory", lines: [], start: 1, end: 3 } as const;
+  for (const layout of Object.values(layouts) as Layout[]) {
+    const v = footageView(layout, band, 60);
+    assert.ok(v.x <= 0 && v.y <= 0 && v.x + layout.width * v.scale >= v.width - 1 && v.y + layout.height * v.scale >= v.height - 1);
+  }
 });

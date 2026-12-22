@@ -16,7 +16,7 @@ description: Diseña y anima gráficos originales en Remotion para Meraki - ilus
    - `card`: pantalla de pausa, 1 a 2 s o lo que exija la lectura, con corte limpio.
    - `band`: título y dibujo arriba, toma completa enmarcada abajo. No recorta manos.
    - `video`: toma completa, con `zoom` opcional (1.04 a 1.10) y `mono`.
-2. Dibujos disponibles en `src/components/Art.tsx`: `match`, `store`, `talk`, `align`. Los nuevos usan un lienzo de 300x400 y trazo que se dibuja.
+2. Dibujos disponibles en `src/components/Art.tsx`: `match`, `store`, `talk`, `align`, `formats`, `budgets`, `bag`, `funnel`, `plates`, `cargo`, `contrast`, `hub`, `tower`. Los nuevos usan un lienzo de 300x400 y trazo que se dibuja.
 3. Animar solo con `useCurrentFrame()` y `tween()` de `src/lib/anim.ts`. Prohibido CSS animado, `Date.now()` y `Math.random()`.
 4. Sincronizar cada `at` con el inicio de la palabra en `captions.json`, pasado al tiempo final.
 5. El acercamiento se ancla a la altura del cabello para no empujar la cabeza hacia el subtítulo.
@@ -36,4 +36,4 @@ Remotion 4, SVG, `src/components/Card.tsx`, `src/components/Band.tsx`, `src/comp
 - `scripts/qc.mjs` detecta pantallas congeladas.
 
 ## Estado
-Verificado en el reel piloto. Pendiente: collage de fotos de apoyo y más dibujos.
+Verificado en tres reels. Pendiente: collage de fotos de apoyo.
