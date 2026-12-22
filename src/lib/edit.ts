@@ -4,12 +4,14 @@ import type { LayoutName } from "./layout.ts";
 
 export type ArtName = "match" | "store" | "talk" | "align" | "formats" | "budgets" | "bag" | "funnel" | "plates" | "cargo" | "contrast" | "hub" | "tower";
 export type Line = { text: string; style: "bold" | "regular" | "accent"; size?: number; at?: number };
+/** Mensaje recortado de un chat: aparece a su tamaño, se despega en `pop` y crece. `underline`: x, y y ancho en proporción. */
+export type Quote = { src: string; at: number; pop: number; underline?: [number, number, number] };
 type Base = { start: number; end: number };
 
 /** Tiempos de escena en segundos del video final. */
 export type Scene = Base &
   (
-    | { kind: "card"; tone: Tone; lines: Line[]; art?: ArtName; note?: string; captions?: boolean; images?: { src: string; at: number }[] }
+    | { kind: "card"; tone: Tone; lines: Line[]; art?: ArtName; note?: string; captions?: boolean; images?: { src: string; at: number }[]; quote?: Quote }
     | { kind: "band"; tone: Tone; lines: Line[]; art?: { name: ArtName; at: number }[]; captions?: boolean }
     | { kind: "video"; zoom?: number; mono?: boolean }
   );

@@ -5,6 +5,7 @@ import type { Layout } from "../lib/layout";
 import { font, tones } from "../theme";
 import { Art } from "./Art";
 import { Label, Lines } from "./Lines";
+import { PulledQuote } from "./PulledQuote";
 
 /** Pantalla de pausa: fondo pleno, una idea, corte limpio. */
 export const Card = ({ scene, layout }: { scene: Extract<Scene, { kind: "card" }>; layout: Layout }) => {
@@ -29,8 +30,11 @@ export const Card = ({ scene, layout }: { scene: Extract<Scene, { kind: "card" }
         <Lines lines={scene.lines} start={scene.start} size={116} fg={fg} accent={accent} />
         {scene.images?.map(({ src, at }) => {
           const p = tween(frame, [frames(at), frames(at) + 8], [0, 1], ease.out);
-          return <Img key={src} src={staticFile(src)} style={{ width: "100%", marginTop: 26, clipPath: `inset(0 0 ${(1 - p) * 100}% 0)` }} />;
+          // Al despegarse el mensaje, el resto del chat pasa a segundo plano.
+          const dim = scene.quote ? tween(frame, [frames(scene.quote.pop), frames(scene.quote.pop) + 10], [1, 0.45]) : 1;
+          return <Img key={src} src={staticFile(src)} style={{ width: "100%", marginTop: 14, opacity: dim, clipPath: `inset(0 0 ${(1 - p) * 100}% 0)` }} />;
         })}
+        {scene.quote && <PulledQuote quote={scene.quote} accent={accent} />}
         {scene.note && (
           <div style={{ marginTop: 50, fontFamily: font.sans, fontSize: 52, color: fg, opacity: tween(frame, [start + 20, start + 28], [0, 1]) }}>{scene.note}</div>
         )}
