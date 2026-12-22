@@ -12,7 +12,7 @@ description: Valida técnica y visualmente toda entrega de video de Meraki antes
 - Un control que nunca falla no controla: existe una prueba que confirma que rechaza archivos malos.
 
 ## Procedimiento técnico
-1. `npm run render` renderiza y valida. Para un archivo existente: `node scripts/qc.mjs video.mp4 --seconds 10`.
+1. `npm run render` renderiza y valida. Para un archivo existente: `node scripts/qc.mjs video.mp4 --seconds 10`. Con toma, añadir `scripts/check_overlap.mjs`.
 2. Leer el informe `*.qc.json` y mirar la hoja `*.sheet.jpg`.
 3. Extraer a tamaño real el primer fotograma, uno en reposo por escena y varios alrededor de cada corte: `ffmpeg -ss 6.3 -i video.mp4 -frames:v 1 out/f.png`.
 4. Corregir, volver a renderizar y repetir. No ajustar un umbral para aprobar una pieza.
@@ -32,4 +32,4 @@ FFprobe, FFmpeg (`blackdetect`, `freezedetect`, `loudnorm`), `scripts/qc.mjs`, `
 - `npm test` incluye un video defectuoso que debe ser rechazado.
 
 ## Estado
-Verificado. Limitación: el control no detecta por sí solo solapes de texto, faltas de ortografía ni caras cubiertas.
+Verificado. Limitación: el control no detecta por sí solo textos fuera de margen, faltas de ortografía.

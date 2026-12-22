@@ -18,7 +18,8 @@ Sistema de edición audiovisual asistida por IA, operado desde iPhone y ejecutad
 | Instalar | `npm ci` |
 | Diagnóstico del entorno | `npm run doctor` |
 | Tipos y pruebas | `npm run typecheck && npm test` |
-| Renderizar y validar | `npm run render` (salida en `out/`) |
+| Renderizar la muestra de marca | `npm run render` (salida en `out/`) |
+| Renderizar un reel | `npm run render -- media/edit.json out/reel.mp4` |
 | Instalar transcripción | `npm run setup:asr` |
 | Operaciones de media | `node scripts/media.mjs` (ver cabecera) |
 
@@ -34,6 +35,7 @@ En redes que bloquean `remotion.media`, definir antes el navegador:
 ## Convenciones técnicas
 - Entrega: 1080x1920, 30 fps, H.264 yuv420p, bt709; con audio, -14 LUFS y pico de -1 dBTP o menos.
 - Animación solo con `useCurrentFrame()`; nada de CSS animado ni aleatoriedad sin semilla.
-- Color y tipografía solo desde `src/theme.ts`.
+- Marca: ella es RUTH. Color y tipografía solo desde `src/theme.ts`; textos a la audiencia en usted.
+- El plan de cada pieza (`edit.json`) y su transcripción son privados: van en `media/`.
 - Todos los paquetes `remotion` y `@remotion/*` en la misma versión exacta.
 - Textos en español con ortografía completa; identificadores de código en inglés.

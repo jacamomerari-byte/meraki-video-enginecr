@@ -17,13 +17,13 @@ description: Planifica y ejecuta la edición de un video o reel de Meraki - ganc
 2. Normalizar: `node scripts/media.mjs normalize media/x.mov media/x.norm.mp4`. Convierte HDR a SDR y fija 30 fps. Si no es 9:16 exige `--fit crop` o `--fit pad`: decidirlo mirando el encuadre.
 3. Transcribir: `.venv/bin/python scripts/transcribe.py media/x.norm.mp4 media/x.captions.json --model .models/parakeet-tdt-0.6b-v3-int8` (máximo 60 s por archivo).
 4. Localizar pausas: `ffmpeg -hide_banner -i media/x.norm.mp4 -af silencedetect=n=-35dB:d=0.5 -f null -`.
-5. Extraer un fotograma por segundo y mirarlos. La posición de cara y manos define dónde puede ir un gráfico.
-6. Escribir el plan de escenas: inicio, fin, función (gancho, desarrollo, prueba, cierre), imagen, texto, transición y motivo.
-7. Montar en `src/` con `TransitionSeries`. Sumar duraciones y restar solapes: el total debe ser exacto.
+5. Medir cara y manos: `python scripts/subject_zones.py toma.mp4 zonas.json --models .models/mediapipe`. Mirar además un fotograma por segundo.
+6. Escribir `media/edit.json` (tipos en `src/lib/edit.ts`): `clips` con los tramos en su nuevo orden, `scenes`, `accents` y `tail`. Cortar en silencio real: mirar la forma de onda, los tiempos del transcriptor se desvían hasta 0,2 s.
+7. Renderizar y validar: `npm run render -- media/edit.json out/reel.mp4`.
 8. Pasar a `quality-control`.
 
 ## Herramientas
-FFmpeg, FFprobe, `scripts/media.mjs`, `scripts/transcribe.py`, Remotion (`TransitionSeries`, `<Video>` de `@remotion/media`, que se instala al integrar la primera toma).
+FFmpeg, FFprobe, `scripts/media.mjs`, `scripts/transcribe.py`, `scripts/subject_zones.py`, Remotion.
 
 ## Criterios de aceptación
 - La idea central cabe en una frase y el gancho aparece antes de 2 s.
@@ -37,4 +37,4 @@ FFmpeg, FFprobe, `scripts/media.mjs`, `scripts/transcribe.py`, Remotion (`Transi
 - Leer solo la hoja de contactos: la historia debe entenderse sin audio.
 
 ## Estado
-Verificado: normalización, transcripción, montaje de escenas gráficas. Pendiente: montaje con tomas reales de cámara, plan de escenas como archivo JSON, detección automática de cara y manos.
+Verificado con una toma real de 59 s: normalización, transcripción, reordenamiento, montaje y control. Pendiente: que el motor proponga el plan de escenas por sí solo; hoy lo escribe Claude.

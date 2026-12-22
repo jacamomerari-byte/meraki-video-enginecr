@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { paginate } from "../src/lib/captions.ts";
 
@@ -20,15 +19,3 @@ test("un conector no queda huérfano al final de la página", () => {
 
 test("lista vacía no produce páginas", () => assert.deepEqual(paginate([]), []));
 
-test("los subtítulos de la prueba son monótonos, legibles y caben en 10 s", () => {
-  const captions = JSON.parse(readFileSync(new URL("../src/data/poc-captions.json", import.meta.url), "utf8"));
-  captions.forEach((c: any, i: number) => {
-    assert.ok(c.endMs > c.startMs);
-    if (i) assert.ok(c.startMs >= captions[i - 1].endMs);
-  });
-  assert.ok(captions.at(-1).endMs <= 10000);
-  for (const p of paginate(captions)) {
-    const chars = p.words.map((w) => w.text).join("").trim().length;
-    assert.ok(chars / ((p.endMs - p.startMs) / 1000) <= 20, "más de 20 caracteres por segundo");
-  }
-});

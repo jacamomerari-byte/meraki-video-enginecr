@@ -7,7 +7,8 @@ description: Trata voz, música y mezcla final para video de Meraki - limpieza, 
 
 ## Principios creativos
 - La voz es la protagonista. La música sostiene, no compite.
-- Sin efectos de sonido por defecto; se añaden solo si se piden.
+- Sin efectos de sonido por defecto. El libro admite un gesto suave en un cambio relevante; se usa solo si se pide.
+- Música: jazz instrumental discreto, neoclásico, ambient o electrónica mínima, siempre con licencia.
 - El silencio también es una decisión de montaje.
 - La pieza funciona sin sonido y mejora con él.
 
@@ -32,4 +33,4 @@ FFmpeg (`loudnorm` para medir, `sidechaincompress`, `alimiter`, `afftdn`, `silen
 - Escucha humana en el altavoz del iPhone y con auriculares. Claude no puede oír: esta prueba no se da por hecha.
 
 ## Estado
-Verificado por medición: mezcla y sonoridad. Pendiente: escucha humana, biblioteca musical con licencia. La prueba de la fase 1 no lleva audio.
+Verificado por medición: mezcla y sonoridad. Pendiente: escucha humana, biblioteca musical con licencia. El reel piloto lleva solo voz: aún no hay música con licencia.

@@ -9,9 +9,7 @@ Sistema de edición audiovisual asistida por IA de Meraki Studio, operable desde
 ```bash
 npm ci
 npm run doctor
-npm run render   # out/MerakiPoc.mp4 + informe + hoja de contactos
+npm run render   # out/demo.mp4 + informe + hoja de contactos
 ```
 
 Requiere Node.js 22.18 o superior y FFmpeg. No se admite material de clientes en este repositorio.
-
-![Hoja de contactos de la prueba de concepto](docs/poc/contact-sheet.jpg)

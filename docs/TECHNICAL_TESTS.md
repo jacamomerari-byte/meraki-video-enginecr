@@ -22,7 +22,7 @@ Ejecutadas el 22 de diciembre de 2026 en un contenedor Linux x86_64 con 4 CPU, 1
 El audio de la transcripción fue una voz sintética limpia en español mexicano. **No demuestra** el rendimiento con voz humana, ruido o acento costarricense.
 
 ## Pruebas automáticas
-`npm test`: 20 de 20. Cubren paginación de subtítulos, HDR (HLG) a SDR, encuadre explícito, LUT, sonoridad y atenuación de música, acercamiento sobre imagen fija, protección del original, rechazo de entregas defectuosas y estructura de las 9 habilidades.
+`npm test`: 23 de 23. Cubren paginación y traslado de subtítulos al reordenar, validación del plan de escenas, HDR (HLG) a SDR, encuadre explícito, balance de color, LUT, sonoridad y atenuación de música, imagen fija, protección del original, rechazo de entregas defectuosas y las 9 habilidades.
 
 Las pruebas encontraron dos defectos reales en la mezcla, ya corregidos: la atenuación dependía del volumen de grabación, y `loudnorm` se quedaba en -15,5 LUFS con picos altos.
 
@@ -38,28 +38,18 @@ Un video vertical de 59 s con voz humana, procesado fuera de git. El original qu
 
 Ampliar de 720 a 1080 no añade detalle: conviene pedir el archivo original de cámara.
 
-## Prueba de concepto
-Informe completo: [poc/qc-report.json](poc/qc-report.json) · Hoja: [poc/contact-sheet.jpg](poc/contact-sheet.jpg)
+## Primera prueba de concepto
+Render de 10 s que pasó el control técnico. La dirección visual no fue aprobada y se retiró del código; queda en el historial de git.
 
-| Medida (FFprobe / FFmpeg) | Valor |
+## Reel piloto con marca «ella es RUTH»
+| Medida | Valor |
 |---|---|
-| Formato | 1080x1920, 30 fps, 300 fotogramas, 10,000 s |
-| Códec | H.264 High, yuv420p, bt709 |
-| Tamaño | 9,3 MB, 7,4 Mbps |
-| Inicio rápido, decodificación, negros, congelados | Correctos |
-| Audio | Sin pista, intencional |
-| SHA-256 del MP4 entregado | `f57774993fb905c0c459a3f4a1f684db34a80c33ce34160fa2ea49a8a9dad5db` |
+| Formato | 1080x1920, 30 fps, 1831 fotogramas, H.264 yuv420p bt709, AAC |
+| Control de calidad | Todos los criterios pasan |
+| Cruces de subtítulo con cara o manos | 0 en 1386 fotogramas |
+| Color de marca medido en el MP4 | Burgundy 712D41 frente a 702C40 |
 
-| Elemento pedido | Dónde verlo |
-|---|---|
-| Composición tipográfica editorial | 0:00 – 0:03 |
-| Motion graphics propios | Toda la pieza: cuchara, gota, ondas y huella |
-| Transición fluida | 0:02,7 – 0:03,6 (la miel se derrama) |
-| Pantalla monocromática | 0:03,6 – 0:06 |
-| Efecto de acercamiento | 0:05,7 – 0:06,5 (la cámara entra en la gota) |
-| Subtítulos animados | 0:00,6 – 0:09 |
-
-Defectos vistos al inspeccionar fotogramas y corregidos: inicio vacío, descendente de la «p» cortado, hilo de miel sobre el subtítulo, conector huérfano y casi 1 s vacío tras el acercamiento.
+El control detectó tres pantallas inmóviles y un roce de 1 px con el cabello; ambos se corrigieron en el diseño. La inspección visual encontró además un cruce del subtítulo con el título mientras la franja se movía, que el control no detectaba; ahora el subtítulo se oculta en ese movimiento y hay una prueba que lo cubre.
 
 ## Sin verificar
 - Reproducción en un iPhone físico y revisión del movimiento a velocidad real por una persona. Claude inspeccionó fotogramas, no video en movimiento.

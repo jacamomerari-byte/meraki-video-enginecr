@@ -6,32 +6,31 @@ description: Compone tipografía editorial para video vertical de Meraki - jerar
 # editorial-typography
 
 ## Principios creativos
-- La tipografía es imagen: tamaño grande, interlínea ajustada y aire alrededor.
-- Contraste por escala, peso y cursiva; no por sumar fuentes.
-- El titular no repite lo que dice la voz: lo confirma o lo amplía.
-- Sin palabras repetidas dentro de una frase, sin muletillas.
-- Una sola palabra acentuada por composición.
+- DM Sans lidera. Bodoni Moda aparece en palabras, citas o cifras breves; nunca en toda la pieza.
+- Titulares en mayúsculas con tildes, combinando bold y regular. Subtítulos y cuerpo en minúsculas con ortografía correcta.
+- El titular confirma o amplía lo que dice la voz; no lo copia.
+- Una palabra protagonista por composición y ninguna repetida dentro de la frase.
 
 ## Procedimiento técnico
-1. Fraunces (títulos) e Inter (texto) se cargan desde el paquete en `src/fonts.ts`; el render no usa la red.
-2. Mínimos en 1080 px de ancho: titular 84 px, texto de apoyo 44 px. Márgenes laterales de 80 px o más.
-3. En Fraunces grande: `"opsz" 144`, espaciado entre -0.03 y -0.05 em, interlínea entre 1.0 y 1.15.
-4. Aparición con `RiseText`: el recorte deja 0.2 em abajo para no cortar p, g, j ni tildes.
-5. Peso animado: `fontVariationSettings` con `"wght"`; no combinar con `fontWeight` en el mismo elemento.
-6. Partir las líneas a mano, por sentido. Nunca dejar un conector solo.
+1. Definir titulares en `edit.json` como `lines`, con estilo `bold`, `regular` o `accent`.
+2. Tamaños en 1080 px: titulares de 70 a 116, cifra protagonista hasta 210, subtítulos de 48 a 64, etiquetas de 24 a 30.
+3. Zona de trabajo: 150 px arriba, 320 abajo, 100 a la izquierda y 180 a la derecha.
+4. Aparición con máscara vertical de 180 a 300 ms (`src/components/Lines.tsx`).
+5. Bodoni pierde los trazos finos en tamaño pequeño: bajar el eje óptico (`"opsz"`) a 14 en subtítulos y 30 en titulares.
+6. Partir líneas por sentido. El ancho útil es de 800 px: comprobar las palabras largas.
 
 ## Herramientas
-`@fontsource-variable/fraunces`, `@fontsource-variable/inter` (licencia OFL), `@remotion/fonts`, `src/components/RiseText.tsx`.
+`src/fonts.ts` (fuentes empaquetadas, licencia OFL), `src/components/Lines.tsx`.
 
 ## Criterios de aceptación
-- Se lee en la miniatura de 270 px de ancho.
-- Tildes, eñes y descendentes completos en los fotogramas de reposo.
-- Contraste mínimo 4.5:1 en texto de apoyo y 3:1 en titulares.
-- Dos familias como máximo.
+- Se lee en una miniatura de 270 px de ancho.
+- Tildes, eñes y descendentes completos.
+- Ningún texto rebasa la zona de trabajo.
+- Contraste de 4.5:1 o más en texto de apoyo.
 
 ## Pruebas
 - Render de un fotograma en reposo por escena y revisión a tamaño real.
 - Texto de control para fuentes nuevas: `ÁÉÍÓÚÑ áéíóúñü ¿¡ gjpqy`.
 
 ## Estado
-Verificado: carga local, titulares con máscara, eje de peso. Limitación: Fraunces no incluye griego, así que «μεράκι» requiere otra fuente.
+Verificado en el reel piloto. No hay aviso automático si una línea rebasa el ancho.

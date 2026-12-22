@@ -22,7 +22,7 @@ add("Filtros de FFmpeg", true, { ok: !missing.length, out: missing.length ? `fal
 const remotion = "node_modules/remotion/package.json";
 add("Remotion", true, { ok: existsSync(remotion), out: existsSync(remotion) ? JSON.parse(readFileSync(remotion, "utf8")).version : "ejecuta npm ci" });
 const list = sh("npx", ["remotion", "compositions", "src/index.ts"]);
-add("Chromium abre la composición", true, { ok: list.ok && list.out.includes("MerakiPoc"), out: list.ok ? "MerakiPoc" : list.out });
+add("Chromium abre la composición", true, { ok: list.ok && list.out.includes("Reel"), out: list.ok ? "Reel" : list.out });
 const python = process.env.MERAKI_PYTHON ?? (existsSync(".venv/bin/python") ? ".venv/bin/python" : "python3");
 add("Transcripción: sherpa-onnx", false, sh(python, ["-c", "import sherpa_onnx, numpy; print(sherpa_onnx.__version__)"]), (o) => o.split("\n").at(-1));
 const model = process.env.MERAKI_ASR_MODEL ?? ".models/parakeet-tdt-0.6b-v3-int8";

@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 // Operaciones de media con FFmpeg. Nunca modifica el original.
 //   normalize entrada salida [--fit crop|pad]        1080x1920, 30 fps constantes, SDR bt709 (convierte HDR de iPhone)
-//   lut salida.cube                                  genera el look cálido de la casa
+//   correct entrada salida [--red 1 --green 1 --blue 1 --sat 1]  balance por canal y saturación
 //   grade entrada salida --lut x.cube [--mix 0.6]    aplica LUT con intensidad
 //   master entrada salida [--music pista]            -14 LUFS, pico real bajo -1 dBTP; la música baja bajo la voz
 //   still imagen salida [--seconds 4] [--zoom 1.12]  acercamiento lento sobre imagen fija
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -18,6 +17,10 @@ const { values: opt, positionals } = parseArgs({
     mix: { type: "string", default: "0.6" },
     music: { type: "string" },
     seconds: { type: "string", default: "4" },
+    red: { type: "string", default: "1" },
+    green: { type: "string", default: "1" },
+    blue: { type: "string", default: "1" },
+    sat: { type: "string", default: "1" },
     zoom: { type: "string", default: "1.12" },
   },
 });
@@ -58,29 +61,15 @@ const commands = {
     console.log(hdr ? "HDR convertido a SDR bt709" : "Origen SDR");
   },
 
-  lut([out]) {
-    const N = 33;
-    const clamp = (x) => Math.min(1, Math.max(0, x));
-    const rows = [];
-    for (let b = 0; b < N; b++)
-      for (let g = 0; g < N; g++)
-        for (let r = 0; r < N; r++) {
-          const rgb = [r, g, b].map((x) => x / (N - 1));
-          const y = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-          // Miel en medios y altas (campana sobre la luma): negros y blancos quedan neutros.
-          const warmth = 4 * y * (1 - y);
-          const tint = [0.035, 0.008, -0.045];
-          rows.push(
-            rgb
-              .map((x, i) => {
-                const contrast = x + 0.12 * (x * x * (3 - 2 * x) - x);
-                const muted = y + (contrast - y) * 0.94;
-                return clamp(muted + tint[i] * warmth).toFixed(6);
-              })
-              .join(" "),
-          );
-        }
-    writeFileSync(out, `TITLE "Meraki Miel"\nLUT_3D_SIZE ${N}\n${rows.join("\n")}\n`);
+  correct([input, out]) {
+    const [r, g, b] = ["red", "green", "blue"].map((name) => number(name, 0.7, 1.3));
+    const sat = number("sat", 0, 1.5);
+    // Trabaja en RGB: ganancia por canal y saturación sobre la luma bt709.
+    const luma = [0.2126, 0.7152, 0.0722];
+    const row = (i) => luma.map((l, j) => ((1 - sat) * l + (i === j ? sat : 0)) * [r, g, b][j]);
+    const [R, G, B] = [0, 1, 2].map((i) => row(i).map((x) => x.toFixed(5)));
+    const mixer = `rr=${R[0]}:rg=${R[1]}:rb=${R[2]}:gr=${G[0]}:gg=${G[1]}:gb=${G[2]}:br=${B[0]}:bg=${B[1]}:bb=${B[2]}`;
+    write(["-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-vf", `scale=in_color_matrix=bt709:in_range=tv,format=gbrp,colorchannelmixer=${mixer},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, ...X264, "-c:a", "copy"], out);
   },
 
   grade([input, out]) {
@@ -134,10 +123,9 @@ const commands = {
   },
 };
 
-const needed = command === "lut" ? 1 : 2;
-if (!Object.hasOwn(commands, command ?? "") || paths.length !== needed) {
-  console.error("Uso: node scripts/media.mjs normalize|lut|grade|master|still ... (ver cabecera)");
+if (!Object.hasOwn(commands, command ?? "") || paths.length !== 2) {
+  console.error("Uso: node scripts/media.mjs normalize|correct|grade|master|still ... (ver cabecera)");
   process.exit(2);
 }
-if (needed === 2 && resolve(paths[0]) === resolve(paths[1])) throw new Error("La salida no puede ser el original");
+if (resolve(paths[0]) === resolve(paths[1])) throw new Error("La salida no puede ser el original");
 commands[command](paths);

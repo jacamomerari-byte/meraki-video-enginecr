@@ -8,15 +8,15 @@ description: Genera, corrige y anima subtítulos por palabra en español para vi
 ## Principios creativos
 - El subtítulo acompaña la voz: sereno, legible, sin rebotes ni colores chillones.
 - Se corta por sentido. Un conector («en», «de», «y») viaja con la frase que introduce.
-- La palabra activa se marca con un trazo que avanza con la voz, no con cajas.
+- Cada palabra aparece cuando se dice. Una palabra clave puede ir en Bodoni cursiva.
 - Ortografía completa: tildes, signos de apertura y nombres propios revisados.
 
 ## Procedimiento técnico
 1. Instalar una vez: `npm run setup:asr` (descarga 466 MB; gratis, sin cuenta).
 2. Transcribir: `.venv/bin/python scripts/transcribe.py entrada.mp4 captions.json --model .models/parakeet-tdt-0.6b-v3-int8`. Todo ocurre en la máquina; el audio no se envía a terceros. Límite: 60 s por archivo.
 3. Corregir el texto a mano contra el audio sin tocar los tiempos. El JSON usa el formato `Caption` de `@remotion/captions`: cada `text` empieza con un espacio.
-4. Mostrar con `<Subtitles captions={...} lightFrom={fotograma} />`. `paginate()` agrupa las palabras.
-5. Mantener el bloque por encima de `safe.bottom` (400 px): debajo está la interfaz de Reels y TikTok.
+4. Referenciar el archivo en `edit.json` con `captionsSrc`; las palabras destacadas van en `accents`. Los tiempos se conservan del original y el motor los traslada al nuevo orden.
+5. Posición: una línea entre y 188 y 276, sobre la cabeza. Se mide antes con `scripts/subject_zones.py` y se comprueba con `node scripts/check_overlap.mjs edit.json captions.json zonas.json`. Otra toma puede exigir otra posición.
 
 ## Herramientas
 sherpa-onnx con Parakeet TDT 0.6b v3 (CC BY 4.0, atribución a NVIDIA), `@remotion/captions`, `src/lib/captions.ts`, `src/components/Subtitles.tsx`.
@@ -28,7 +28,8 @@ sherpa-onnx con Parakeet TDT 0.6b v3 (CC BY 4.0, atribución a NVIDIA), `@remoti
 - No cubre cara, manos ni titulares.
 
 ## Pruebas
-- `npm test`: paginación, conectores, velocidad de lectura, orden temporal.
+- `npm test`: paginación, conectores y traslado de tiempos al reordenar.
+- `scripts/check_overlap.mjs`: cero cruces con cara y manos.
 - Transcribir un audio de texto conocido y comparar palabra por palabra.
 
 ## Estado

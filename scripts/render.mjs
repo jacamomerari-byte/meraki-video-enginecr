@@ -1,12 +1,20 @@
 #!/usr/bin/env node
-// Renderiza y valida: node scripts/render.mjs [Composición] [segundos]
+// Renderiza y valida: node scripts/render.mjs [edit.json] [salida.mp4]
+// Sin argumentos renderiza la muestra de marca. Con audio, iguala la sonoridad a -14 LUFS.
 import { spawnSync } from "node:child_process";
-const [id = "MerakiPoc", seconds = "10"] = process.argv.slice(2);
-if (!/^[A-Za-z0-9-]+$/.test(id)) throw new Error("Nombre de composición no válido");
-for (const args of [
-  ["npx", "remotion", "render", "src/index.ts", id, `out/${id}.mp4`, "--log=error"],
-  ["node", "scripts/qc.mjs", `out/${id}.mp4`, "--seconds", seconds],
-]) {
-  const r = spawnSync(args[0], args.slice(1), { stdio: "inherit" });
+import { mkdirSync, renameSync } from "node:fs";
+import { dirname } from "node:path";
+
+const [props, out = "out/demo.mp4"] = process.argv.slice(2);
+const run = (cmd, ...args) => {
+  const r = spawnSync(cmd, args, { stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status ?? 1);
+};
+mkdirSync(dirname(out), { recursive: true });
+run("npx", "remotion", "render", "src/index.ts", "Reel", out, "--log=error", "--concurrency=100%", ...(props ? [`--props=${props}`] : ["--muted"]));
+if (props) {
+  const mastered = out.replace(/\.mp4$/, ".master.mp4");
+  run("node", "scripts/media.mjs", "master", out, mastered);
+  renameSync(mastered, out);
 }
+run("node", "scripts/qc.mjs", out);

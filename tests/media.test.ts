@@ -1,7 +1,7 @@
 // Prueba cada operación con material sintético generado al vuelo: ningún video vive en el repositorio.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after } from "node:test";
@@ -40,15 +40,23 @@ test("normalize exige decidir el encuadre si el origen no es 9:16", () => {
   assert.equal(video(at("w.mp4")).height, 1920);
 });
 
-test("grade calienta los medios y respeta negro, blanco y duración", () => {
-  ff("-f", "lavfi", "-i", "color=0x808080:s=270x480:r=30:d=0.5", "-vf", "drawbox=0:0:90:480:black:fill,drawbox=180:0:90:480:white:fill,scale=out_color_matrix=bt709,format=yuv420p", "-colorspace", "bt709", at("gray.mp4"));
-  ok(media("lut", at("look.cube")));
-  ok(media("grade", at("gray.mp4"), at("graded.mp4"), "--lut", at("look.cube"), "--mix", "1"));
-  const [r, , b] = mean(at("graded.mp4"), "40:480:115:0");
-  assert.ok(r - b >= 12, `medio r=${r} b=${b}`);
-  assert.ok(Math.max(...mean(at("graded.mp4"), "40:480:20:0")) <= 6);
-  assert.ok(Math.min(...mean(at("graded.mp4"), "40:480:210:0")) >= 249);
-  assert.equal(video(at("graded.mp4")).nb_read_frames, video(at("gray.mp4")).nb_read_frames);
+test("correct quita rojo, baja saturación y no mueve los neutros sin pedirlo", () => {
+  const bt709 = ["-vf", "scale=out_color_matrix=bt709,format=yuv420p", "-colorspace", "bt709"];
+  ff("-f", "lavfi", "-i", "color=0xC87864:s=270x480:r=30:d=0.5", ...bt709, at("skin.mp4"));
+  ok(media("correct", at("skin.mp4"), at("skin2.mp4"), "--red", "0.95", "--sat", "0.85"));
+  const [before, now] = [mean(at("skin.mp4")), mean(at("skin2.mp4"))];
+  assert.ok(now[0] - now[2] < before[0] - before[2] - 15, `${before} -> ${now}`);
+  assert.equal(video(at("skin2.mp4")).nb_read_frames, video(at("skin.mp4")).nb_read_frames);
+  ff("-f", "lavfi", "-i", "color=0x808080:s=270x480:r=30:d=0.5", ...bt709, at("gray.mp4"));
+  ok(media("correct", at("gray.mp4"), at("gray2.mp4"), "--sat", "0.5"));
+  mean(at("gray2.mp4")).forEach((x) => assert.ok(Math.abs(x - 128) <= 3));
+});
+
+test("grade aplica el LUT con la intensidad pedida", () => {
+  writeFileSync(at("invert.cube"), "LUT_3D_SIZE 2\n1 1 1\n0 1 1\n1 0 1\n0 0 1\n1 1 0\n0 1 0\n1 0 0\n0 0 0\n");
+  ff("-f", "lavfi", "-i", "color=black:s=270x480:r=30:d=0.2", "-colorspace", "bt709", at("black.mp4"));
+  ok(media("grade", at("black.mp4"), at("half.mp4"), "--lut", at("invert.cube"), "--mix", "0.5"));
+  assert.ok(Math.abs(mean(at("half.mp4"))[0] - 128) <= 6, String(mean(at("half.mp4"))));
 });
 
 test("master entrega -14 LUFS y la música cede ante la voz", () => {

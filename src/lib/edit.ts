@@ -1,0 +1,65 @@
+import type { Caption } from "@remotion/captions";
+import type { Tone } from "../theme.ts";
+
+export type ArtName = "match" | "store" | "talk" | "align";
+export type Line = { text: string; style: "bold" | "regular" | "accent"; size?: number; at?: number };
+type Base = { start: number; end: number };
+
+/** Tiempos de escena en segundos del video final. */
+export type Scene = Base &
+  (
+    | { kind: "card"; tone: Tone; lines: Line[]; art?: ArtName; note?: string; captions?: boolean }
+    | { kind: "band"; tone: Tone; lines: Line[]; art?: { name: ArtName; at: number }[] }
+    | { kind: "video"; zoom?: number; mono?: boolean }
+  );
+
+export type Edit = {
+  /** Tramos del original, en el orden final. `src` es un archivo dentro de media/. */
+  clips: { src: string; from: number; to: number }[];
+  /** Subtítulos con tiempos del original. */
+  captions: Caption[];
+  /** Archivo opcional dentro de media/ con los subtítulos. */
+  captionsSrc?: string;
+  /** Palabras que van en Bodoni cursiva. */
+  accents: string[];
+  scenes: Scene[];
+  /** Segundos sin toma al final. */
+  tail: number;
+};
+
+export const FPS = 30;
+/** Alto de la franja superior en escenas `band`. */
+export const BAND_TOP = 620;
+export const frames = (seconds: number) => Math.round(seconds * FPS);
+
+/** Tramos con su posición final en fotogramas enteros. */
+export const layoutClips = (edit: Edit) => {
+  let start = 0;
+  return edit.clips.map((clip) => {
+    const duration = frames(clip.to - clip.from);
+    const placed = { ...clip, start, duration };
+    start += duration;
+    return placed;
+  });
+};
+
+export const totalFrames = (edit: Edit) => layoutClips(edit).reduce((sum, c) => sum + c.duration, 0) + frames(edit.tail);
+
+/** Pasa los subtítulos al tiempo final. Una palabra pertenece al tramo que contiene su punto medio. */
+export const mapCaptions = (edit: Edit): Caption[] =>
+  layoutClips(edit).flatMap(({ from, to, start }) => {
+    const offset = (start / FPS - from) * 1000;
+    return edit.captions
+      .filter((c) => (c.startMs + c.endMs) / 2 >= from * 1000 && (c.startMs + c.endMs) / 2 < to * 1000)
+      .map((c) => ({ ...c, startMs: Math.max(c.startMs, from * 1000) + offset, endMs: Math.min(c.endMs, to * 1000) + offset }));
+  });
+
+export const validateEdit = (edit: Edit) => {
+  const total = totalFrames(edit) / FPS;
+  if (total <= 0) throw new Error("La edición no tiene duración");
+  for (const c of edit.clips) if (!(c.from >= 0 && c.to > c.from)) throw new Error(`Tramo inválido: ${c.from}–${c.to}`);
+  edit.scenes.forEach((s, i) => {
+    if (!(s.start >= 0 && s.end > s.start && s.end <= total + 1 / FPS)) throw new Error(`Escena ${i} fuera de rango: ${s.start}–${s.end} de ${total.toFixed(2)} s`);
+    if (i && s.start < edit.scenes[i - 1].end - 1e-6) throw new Error(`La escena ${i} se solapa con la anterior`);
+  });
+};

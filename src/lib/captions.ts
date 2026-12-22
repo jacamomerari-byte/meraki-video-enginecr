@@ -4,7 +4,7 @@ export type CaptionPage = { startMs: number; endMs: number; words: Caption[] };
 
 const length = (words: Caption[]) => words.map((w) => w.text).join("").trim().length;
 
-/** Agrupa palabras en páginas: corta por longitud, pausa o puntuación final. */
+/** Agrupa palabras en páginas: corta por longitud, pausa, punto o coma tras una frase corta. */
 export const paginate = (captions: Caption[], { maxChars = 30, gapMs = 350 } = {}): CaptionPage[] => {
   const pages: CaptionPage[] = [];
   for (const word of captions) {
@@ -15,6 +15,7 @@ export const paginate = (captions: Caption[], { maxChars = 30, gapMs = 350 } = {
       !last ||
       word.startMs - last.endMs > gapMs ||
       /[.!?…]$/.test(last.text) ||
+      (/[,;:]$/.test(last.text) && length(page.words) >= 8) ||
       length([...page.words, word]) > maxChars;
     if (breaks) {
       const words = [word];
