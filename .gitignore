@@ -155,3 +155,26 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- MERAKI VIDEO ENGINE ---
+# Repositorio público: ningún material audiovisual ni credencial entra en git.
+/media/
+/out/
+/.models*/
+/.venv/
+__pycache__/
+*.mp4
+*.mov
+*.m4v
+*.mkv
+*.webm
+*.avi
+*.mxf
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.heic
+*.pem
+*.key
