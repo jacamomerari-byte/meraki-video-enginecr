@@ -2,7 +2,7 @@
 
 Documento central del proyecto. Última actualización: 22 de diciembre de 2026.
 
-**Estado: fase 1 terminada, en espera de aprobación.** La fase 2 no ha empezado.
+**Estado: fase 1 construida; dirección visual de la prueba NO aprobada.** Se rehace con el libro de marca, aún por recibir. La fase 2 no ha empezado.
 
 ## 1. Qué es
 Un motor que recibe material desde el iPhone, propone una edición con criterio, la ejecuta en la nube y devuelve un MP4 validado para revisar y aprobar desde el mismo teléfono.
@@ -12,8 +12,8 @@ Un motor que recibe material desde el iPhone, propone una edición con criterio,
 |---|---|
 | Render real de video vertical 1080x1920 en la nube | Verificado |
 | Tipografía editorial, motion graphics, transiciones, acercamiento, subtítulos animados | Verificado en la prueba de concepto |
-| Transcripción en español con tiempos por palabra, sin servicios externos | Verificado con voz sintética; falta voz humana |
-| Conversión HDR a SDR, LUT, mezcla y sonoridad | Verificado con material sintético; faltan tomas reales |
+| Transcripción en español con tiempos por palabra, sin servicios externos | Verificado con voz sintética y con una toma real de 59 s; falta corrección humana del texto |
+| Conversión HDR a SDR, LUT, mezcla y sonoridad | Sonoridad y normalización verificadas con una toma real SDR; HDR, LUT y música solo con material sintético |
 | Control de calidad automático | Verificado, incluye caso de rechazo |
 | Encargar y revisar desde iPhone | Implementado mediante Claude y una página privada; falta que una persona lo confirme en el teléfono |
 | Montaje con tomas de cámara | Pendiente |
@@ -93,13 +93,15 @@ Ningún servicio de pago contratado. Ninguna credencial utilizada.
 | D-04 | No copiar las habilidades de Remotion | El repositorio es público y su copia no incluye archivo de licencia. Se instalan con un comando cuando se apruebe |
 | D-05 | Ningún video en git, ni siquiera el propio | Repositorio público. Queda la hoja de contactos y el informe; el MP4 se regenera con `npm run render` |
 | D-06 | Prueba sin audio | No se pidió. La mezcla se verificó aparte por medición |
-| D-07 | Marca provisional en `src/theme.ts` | Faltan manual y logotipo oficiales |
+| D-07 | Marca provisional en `src/theme.ts`, **no aprobada** | Se sustituye al recibir el libro de marca |
+| D-08 | Licencia gratuita de Remotion | Empresa de 2 personas; revisar si supera 3 |
+| D-09 | El repositorio pasará a privado | Decidido; falta hacerlo en la configuración de GitHub |
 
 ## 7. Riesgos
 | Riesgo | Respuesta |
 |---|---|
 | **El repositorio es público** | Recomendado: hacerlo privado antes de trabajar con clientes |
-| Licencia de Remotion si la empresa supera 3 personas | Confirmar cuántas personas hay antes del uso comercial |
+| Licencia de Remotion si la empresa supera 3 personas | Hoy son 2: cubierta por la licencia gratuita. Revisar si crece |
 | La máquina actual es temporal y se borra | Almacén privado en la fase 3; mientras tanto, descargar cada entrega |
 | Render probado con otra versión de Chromium que la propia de Remotion | Permitir `remotion.media` en la red del entorno |
 | Archivos grandes de iPhone | Subida reanudable y límite por encargo |
@@ -107,9 +109,9 @@ Ningún servicio de pago contratado. Ninguna credencial utilizada.
 ## 8. Backlog priorizado
 | Prioridad | Tarea | Fase | Depende de |
 |---|---|---|---|
-| P0 | Decidir repositorio privado y confirmar licencia de Remotion | 2 | Aprobación |
+| P0 | Aplicar el libro de marca y rehacer la prueba | 1 | Libro de marca |
+| P0 | Pasar el repositorio a privado | 1 | Titular de la cuenta |
 | P0 | Editar una toma real de iPhone de principio a fin | 2 | Material autorizado, por un canal privado |
-| P0 | Validar transcripción con voz humana costarricense | 2 | La misma toma |
 | P0 | `edit.json`: plan de escenas validado que Remotion convierte en video | 2 | Ninguna |
 | P1 | Transcribir más de 60 s dividiendo por pausas | 2 | Ninguna |
 | P1 | Escenas reutilizables con parámetros y tokens por cliente | 2 | Manual de marca |
@@ -122,9 +124,7 @@ Ningún servicio de pago contratado. Ninguna credencial utilizada.
 | P3 | Render distribuido | 4 | Volumen real |
 
 ## 9. Próximas acciones
-Requieren respuesta antes de la fase 2:
-1. Aprobar o corregir la dirección visual de la prueba.
-2. Decidir si el repositorio pasa a privado.
-3. Confirmar cuántas personas trabajan en la empresa (licencia de Remotion).
-4. Entregar manual de marca y logotipo.
-5. Elegir una toma real de entre 15 y 60 s para el primer encargo.
+1. Recibir el libro de marca y el logotipo.
+2. Actualizar `src/theme.ts` y la habilidad `brand-identity`; presentar una nueva dirección visual.
+3. Pasar el repositorio a privado.
+4. Aprobar el plan de edición de la primera toma real.

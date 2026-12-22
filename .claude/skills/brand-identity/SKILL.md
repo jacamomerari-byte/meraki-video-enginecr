@@ -31,4 +31,4 @@ description: Aplica la identidad visual de Meraki - paleta, tipografía, ilustra
 - Colocar la hoja de contactos junto a una pieza aprobada y comparar.
 
 ## Estado
-Los tokens actuales son **provisionales**: faltan el manual, el logotipo y las fuentes oficiales. «Meraki» en la prueba es texto compuesto, no el logotipo.
+Los tokens actuales son provisionales y **no están aprobados**. No usarlos en una entrega: faltan el manual, el logotipo y las fuentes oficiales. «Meraki» en la prueba es texto compuesto, no el logotipo.

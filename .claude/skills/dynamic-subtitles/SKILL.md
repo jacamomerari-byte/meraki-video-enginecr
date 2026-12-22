@@ -32,4 +32,4 @@ sherpa-onnx con Parakeet TDT 0.6b v3 (CC BY 4.0, atribución a NVIDIA), `@remoti
 - Transcribir un audio de texto conocido y comparar palabra por palabra.
 
 ## Estado
-Verificado: animación, y transcripción de una voz sintética en español mexicano de 7 s (17 de 17 palabras). Pendiente: voz humana, acento costarricense, ruido, archivos de más de 60 s. El fin de cada palabra se aproxima con el inicio de la siguiente, así que una pausa alarga la palabra previa.
+Verificado: animación, y transcripción de una voz sintética en español mexicano de 7 s (17 de 17 palabras); una toma real de 59 s dio texto coherente, sin cotejar a oído. Pendiente: cotejo humano, ruido, archivos de más de 60 s. El fin de cada palabra se aproxima con el inicio de la siguiente, así que una pausa alarga la palabra previa.

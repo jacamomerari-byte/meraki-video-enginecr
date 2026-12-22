@@ -26,6 +26,18 @@ El audio de la transcripción fue una voz sintética limpia en español mexicano
 
 Las pruebas encontraron dos defectos reales en la mezcla, ya corregidos: la atenuación dependía del volumen de grabación, y `loudnorm` se quedaba en -15,5 LUFS con picos altos.
 
+## Toma real
+Un video vertical de 59 s con voz humana, procesado fuera de git. El original quedó intacto (mismo SHA-256).
+
+| Medida | Entrada | Salida |
+|---|---|---|
+| Imagen | 720x1280, SDR, fps variable | 1080x1920, 30 fps constantes |
+| Sonoridad | -19,4 LUFS, pico -0,6 dBTP | -14,2 LUFS, pico -2,0 dBTP |
+| Control de calidad | | Todos los criterios pasan |
+| Transcripción | | 133 palabras con tiempos; sin cotejar a oído |
+
+Ampliar de 720 a 1080 no añade detalle: conviene pedir el archivo original de cámara.
+
 ## Prueba de concepto
 Informe completo: [poc/qc-report.json](poc/qc-report.json) · Hoja: [poc/contact-sheet.jpg](poc/contact-sheet.jpg)
 
@@ -52,4 +64,4 @@ Defectos vistos al inspeccionar fotogramas y corregidos: inicio vacío, descende
 ## Sin verificar
 - Reproducción en un iPhone físico y revisión del movimiento a velocidad real por una persona. Claude inspeccionó fotogramas, no video en movimiento.
 - Escucha humana de la mezcla.
-- Tomas reales de cámara.
+- Toma HDR original de iPhone; la probada ya venía convertida a SDR.
