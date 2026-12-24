@@ -13,7 +13,7 @@ import { subtitlePosition } from "./lib/framing";
 import { type Layout, layoutOf } from "./lib/layout";
 import { color, tones } from "./theme";
 
-const toneOf = (scene?: Scene) => (scene && "tone" in scene ? tones[scene.tone] : tones.noir);
+const toneOf = (scene?: Scene) => (scene && "tone" in scene && scene.tone ? tones[scene.tone] : tones.noir);
 
 /** Una escena completa. La saliente va sin sonido: la voz la lleva siempre la escena actual. */
 const Layer = ({ edit, scene, layout, leaving }: { edit: Edit; scene?: Scene; layout: Layout; leaving?: boolean }) => (

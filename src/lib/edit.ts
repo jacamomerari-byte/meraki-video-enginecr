@@ -23,8 +23,9 @@ export type Scene = Base &
     | { kind: "band"; tone: Tone; lines: Line[]; art?: { name: ArtName; at: number }[]; captions?: boolean; stay?: boolean }
     /** Título entre el fondo y la persona. `cutout`: recorte de scripts/matte.py que empieza con la escena. */
     | { kind: "depth"; tone: Tone; lines: Line[]; cutout: string; top: number }
-    /** Toma de apoyo sin audio; la voz sigue por debajo. `veil`: fondo sólido tras el subtítulo, para pantallas con texto. */
-    | { kind: "broll"; src: string; from?: number; zoom?: number; veil?: boolean }
+    /** Toma de apoyo sin audio; la voz sigue por debajo. `veil`: fondo sólido tras el subtítulo, para pantallas con texto.
+     *  `tone`: la toma horizontal va entera, a lo ancho, sobre ese color. */
+    | { kind: "broll"; src: string; from?: number; zoom?: number; veil?: boolean; tone?: Tone }
     | { kind: "video"; zoom?: number; mono?: boolean }
   );
 
