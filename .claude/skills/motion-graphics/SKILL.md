@@ -17,7 +17,7 @@ description: Diseña y anima gráficos originales en Remotion para Meraki - ilus
    - `band`: título y dibujo arriba, toma completa enmarcada abajo. No recorta manos.
    - `video`: toma completa, con `zoom` opcional (1.04 a 1.10) y `mono`.
    - `depth`: título entre el fondo y la persona. El recorte sale de `scripts/matte.py`. Texto claro sobre follaje, oscuro sobre cielo; comprobar que la palabra se lee aunque la cabeza tape una parte.
-   - `broll`: toma de apoyo sin audio, 2 a 3 s, colocada sobre la frase que ilustra.
+   - `broll`: toma de apoyo sin audio, 2 a 3 s, colocada sobre la frase que ilustra. Con pantallas llenas de texto, `veil` pone un fondo sólido tras el subtítulo. Antes de usar una grabación de pantalla, recortar marcadores, notificaciones, montos y nombres de clientes reales.
    - Entrada opcional con `enter` (`src/lib/enter.ts`): `iris` nace de un círculo ya dibujado o de una esquina baja, y `expand` hace crecer la ventana de una franja con `stay`. Solo donde haya una forma u objeto que las justifique; lo demás, corte.
 2. Dibujos disponibles en `src/components/Art.tsx`: `match`, `store`, `talk`, `align`, `formats`, `budgets`, `bag`, `funnel`, `plates`, `cargo`, `contrast`, `hub`, `tower`, `pieces`, `route`. Los nuevos usan un lienzo de 300x400 y trazo que se dibuja.
 3. Animar solo con `useCurrentFrame()` y `tween()` de `src/lib/anim.ts`. Prohibido CSS animado, `Date.now()` y `Math.random()`.
