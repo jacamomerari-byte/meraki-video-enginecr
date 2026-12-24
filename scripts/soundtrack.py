@@ -207,6 +207,7 @@ def main():
     total = int(edit["score"][-1]["end"] * SR)
 
     mid, raw = out / "music.mid", out / "music.raw.wav"
+    mid.parent.mkdir(parents=True, exist_ok=True)
     mid.write_bytes(midi(compose(edit["score"], edit.get("transpose", 0))))
     subprocess.run(["fluidsynth", "-ni", "-q", "-g", "0.6", "-r", str(SR), "-F", str(raw), SOUNDFONT, str(mid)], check=True, stdout=subprocess.DEVNULL)
     with wave.open(str(raw)) as w:

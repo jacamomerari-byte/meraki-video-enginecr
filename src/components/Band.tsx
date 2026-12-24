@@ -14,7 +14,7 @@ export const Band = ({ scene, layout }: { scene: Extract<Scene, { kind: "band" }
   const end = frames(scene.end);
   const art = scene.art?.filter((a) => frame >= frames(a.at)).at(-1);
   return (
-    <div style={{ opacity: tween(frame, [end - 6, end], [1, 0]) }}>
+    <div style={{ opacity: scene.stay ? 1 : tween(frame, [end - 6, end], [1, 0]) }}>
       <div style={{ position: "absolute", left: title.left, top: title.top }}>
         <Lines lines={scene.lines} start={scene.start} size={92} fg={fg} accent={accent} />
       </div>

@@ -11,7 +11,7 @@ const smooth = (t: number) => {
 export const framing = (scene: Scene | undefined, frame: number) => {
   if (scene?.kind !== "band") return 0;
   const [start, end] = [frames(scene.start), frames(scene.end)];
-  return (start === 0 ? 1 : smooth((frame - start) / MOVE)) * smooth((end - frame) / MOVE);
+  return (start === 0 ? 1 : smooth((frame - start) / MOVE)) * (scene.stay ? 1 : smooth((end - frame) / MOVE));
 };
 
 export const NOTICE = { height: 580, shift: 210 } as const;

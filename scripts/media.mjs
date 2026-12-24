@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Operaciones de media con FFmpeg. Nunca modifica el original.
 //   normalize entrada salida [--fit crop|pad]        1080x1920, 30 fps constantes, SDR bt709 (convierte HDR de iPhone)
+//             [--restore]  limpia ruido y recupera nitidez con moderación   [--conform]  24 fps a 30 sin repetir fotogramas (1,25x, sin audio)
 //   correct entrada salida [--red 1 --green 1 --blue 1 --sat 1]  balance por canal y saturación
 //   grade entrada salida --lut x.cube [--mix 0.6]    aplica LUT con intensidad
 //   master entrada salida [--music pista]            -14 LUFS, pico real bajo -1 dBTP; la música baja bajo la voz
@@ -13,6 +14,8 @@ const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     fit: { type: "string" },
+    restore: { type: "boolean", default: false },
+    conform: { type: "boolean", default: false },
     lut: { type: "string" },
     mix: { type: "string", default: "0.6" },
     music: { type: "string" },
@@ -58,8 +61,13 @@ const commands = {
     const size =
       opt.fit === "pad"
         ? "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:-1:-1:color=0x0F0D0B"
-        : "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920";
-    write(["-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-vf", `${tone}${size},setsar=1,fps=30,format=yuv420p`, ...X264, "-c:a", "aac", "-b:a", "256k", "-ar", "48000"], out);
+        : "scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920";
+    // El ruido se quita antes de ampliar; la nitidez se da después y solo en luma, para no alisar ni teñir la piel.
+    const [clean, sharp] = opt.restore ? ["hqdn3d=1.5:1.5:3:3,", ",unsharp=5:5:0.55:5:5:0"] : ["", ""];
+    const [num, den] = v.avg_frame_rate.split("/").map(Number);
+    if (opt.conform && Math.abs(num / den - 24) > 0.2) throw new Error(`--conform es para material de 24 fps; este tiene ${(num / den).toFixed(2)}`);
+    const pace = opt.conform ? "setpts=N/(30*TB)," : "";
+    write(["-i", input, "-map", "0:v:0", ...(opt.conform ? ["-an"] : ["-map", "0:a:0?"]), "-vf", `${pace}${tone}${clean}${size}${sharp},setsar=1,fps=30,format=yuv420p`, ...X264, "-c:a", "aac", "-b:a", "256k", "-ar", "48000"], out);
     console.log(hdr ? "HDR convertido a SDR bt709" : "Origen SDR");
   },
 

@@ -1,0 +1,19 @@
+import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { tween } from "../lib/anim";
+import { FPS, frames, type Scene } from "../lib/edit";
+import type { Layout } from "../lib/layout";
+import { shadows } from "./Footage";
+
+/** Toma de apoyo a cuadro completo, con acercamiento lento. */
+export const Broll = ({ scene, layout }: { scene: Extract<Scene, { kind: "broll" }>; layout: Layout }) => {
+  const [start, end] = [frames(scene.start), frames(scene.end)];
+  const zoom = tween(useCurrentFrame(), [start, end], [1, scene.zoom ?? 1.05], (t) => t);
+  return (
+    <AbsoluteFill style={{ overflow: "hidden" }}>
+      <Sequence from={start} premountFor={FPS}>
+        <OffthreadVideo muted src={staticFile(scene.src)} trimBefore={frames(scene.from ?? 0)} style={{ width: "100%", height: "100%", objectFit: "cover", scale: String(zoom) }} />
+      </Sequence>
+      <div style={{ position: "absolute", ...shadows[layout.shadow] }} />
+    </AbsoluteFill>
+  );
+};

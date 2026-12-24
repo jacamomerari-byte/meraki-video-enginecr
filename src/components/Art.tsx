@@ -3,7 +3,7 @@ import { ease, tween } from "../lib/anim";
 import { font } from "../theme";
 import type { ArtName } from "../lib/edit";
 
-type Props = { from: number; fg: string; accent: string };
+type Props = { from: number; fg: string; accent: string; beats?: number[] };
 const pen = { fill: "none", strokeWidth: 7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Trazo que se dibuja solo. */
@@ -172,7 +172,44 @@ const Tower = ({ from, fg, accent }: Props) => {
   ));
 };
 
-const arts = { formats: Formats, budgets: Budgets, bag: Bag, funnel: Funnel, plates: Plates, cargo: Cargo, contrast: Contrast, hub: Hub, tower: Tower, match: Match, store: Store, talk: Talk, align: Align };
+/** Un círculo entero que se parte y termina en pasos pequeños. beats: [se parte, se desarma]. */
+const Pieces = ({ from, fg, accent, beats = [from + 14, from + 66] }: Props) => {
+  const f = useCurrentFrame();
+  const whole = usePop(from);
+  const split = tween(f, [beats[0], beats[0] + 12], [0, 1]);
+  const apart = tween(f, [beats[1], beats[1] + 18], [0, 1], ease.inOut);
+  return (
+    <>
+      {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => (
+        <path key={`${x}${y}`} d={`M 0 0 L ${130 * x} 0 A 130 130 0 0 ${x * y > 0 ? 1 : 0} 0 ${130 * y} Z`} fill={accent} transform={`translate(${150 + x * 13 * split} ${200 + y * 13 * split}) scale(${whole * (1 - apart)})`} />
+      ))}
+      {[...Array(12)].map((_, i) => {
+        const [x, y] = [50 + (i % 3) * 100, 50 + Math.floor(i / 3) * 100];
+        const [fromX, fromY] = [150 + Math.sign(x - 149) * 55, 200 + Math.sign(y - 200) * 55];
+        return <circle key={i} cx={fromX + (x - fromX) * apart} cy={fromY + (y - fromY) * apart} r={32 * apart} fill={i === 4 ? accent : fg} />;
+      })}
+    </>
+  );
+};
+
+/** Camino de un punto a otro. beats: [salida, trazo, llegada, paso 1, paso 2, paso 3]. */
+const Route = ({ from, fg, accent, beats = [0, 10, 45, 70, 85, 100].map((b) => from + b) }: Props) => {
+  const f = useCurrentFrame();
+  const pop = (at: number) => tween(f, [at, at + 9], [0, 1]);
+  const [a, line, z, ...steps] = beats;
+  return (
+    <>
+      <Draw d="M 40 370 C 40 270 260 330 260 235 C 260 140 60 190 60 105 C 60 50 150 30 250 30" at={line} length={z - line} color={fg} />
+      <circle cx={40} cy={370} r={26 * pop(a)} fill={fg} />
+      <circle cx={250} cy={30} r={34 * pop(z)} fill={accent} />
+      {[[150, 303], [205, 178], [84, 63]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={20 * pop(steps[i])} fill={accent} />
+      ))}
+    </>
+  );
+};
+
+const arts = { pieces: Pieces, route: Route,  formats: Formats, budgets: Budgets, bag: Bag, funnel: Funnel, plates: Plates, cargo: Cargo, contrast: Contrast, hub: Hub, tower: Tower, match: Match, store: Store, talk: Talk, align: Align };
 
 /** Ilustraciones propias de línea sobre un lienzo de 300x400. */
 export const Art = ({ name, size, ...props }: { name: ArtName; size: number } & Props) => {

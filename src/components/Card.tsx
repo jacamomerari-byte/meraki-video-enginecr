@@ -26,7 +26,7 @@ export const Card = ({ scene, layout }: { scene: Extract<Scene, { kind: "card" }
         </div>
       )}
       <div style={{ position: "absolute", left: left + (alone ? artLeft : 0), right, alignItems: alone ? "center" : "flex-start", top: scene.images ? label : top, bottom: scene.images ? layout.height - layout.caption.top + 50 : bottom, display: "flex", flexDirection: "column", justifyContent: "center", gap: 14, transformOrigin: "0 50%", scale: String(drift) }}>
-        {scene.art && <Art name={scene.art} from={start} size={alone ? art : 420} fg={fg} accent={accent} />}
+        {scene.art && <Art name={scene.art} from={start} beats={scene.beats?.map(frames)} size={alone ? art : 420} fg={fg} accent={accent} />}
         <Lines lines={scene.lines} start={scene.start} size={116} fg={fg} accent={accent} />
         {scene.images?.map(({ src, at }) => {
           const p = tween(frame, [frames(at), frames(at) + 8], [0, 1], ease.out);

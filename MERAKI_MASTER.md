@@ -1,8 +1,8 @@
 # MERAKI MASTER
 
-Documento central del proyecto. Última actualización: 22 de diciembre de 2026.
+Documento central del proyecto. Última actualización: 24 de diciembre de 2026.
 
-**Estado: dirección visual rehecha con el libro «ella es RUTH» v1.2; reel piloto aprobado el 22 de diciembre de 2026. Dos reels más entregados, en espera de revisión.**
+**Estado: dirección visual rehecha con el libro «ella es RUTH» v1.2; reel piloto aprobado el 22 de diciembre de 2026. Los dos siguientes, aprobados. Fase 2 (calidad de imagen y transiciones) aprobada: prueba en revisión.**
 
 ## 1. Qué es
 Un motor que recibe material desde el iPhone, propone una edición con criterio, la ejecuta en la nube y devuelve un MP4 validado para revisar y aprobar desde el mismo teléfono.
@@ -20,6 +20,10 @@ Un motor que recibe material desde el iPhone, propone una edición con criterio,
 | Toma horizontal con aviso de voltear el celular | Verificado con una toma real |
 | Música original y efectos sincronizados | Verificado por medición; falta escucha humana |
 | Texto sin tapar cara ni manos | Verificado por medición en esas tomas |
+| Títulos detrás de la persona, tomas de apoyo, transiciones por forma y por objeto | Verificado en una pieza; falta aprobación |
+| Limpieza y nitidez moderadas para material de 720p | Implementado; no recupera detalle perdido |
+| Seguimiento suave del rostro | Pendiente: con 720p, acercar resta nitidez; requiere tomas 4K |
+| Traer originales desde Google Drive | Bloqueado: el conector no descarga archivos de más de 10 MB |
 | Subida directa de material, cola, biblioteca y aprobaciones en una app propia | Pendiente |
 | Imagen a video generativa | Bloqueado: requiere elegir y autorizar un proveedor |
 
@@ -56,7 +60,7 @@ MP4 + informe + hoja de contactos → aprobación humana
 ```text
 .claude/skills/   9 habilidades
 src/              composición de Remotion: theme, components, lib, data
-scripts/          doctor, render, qc, media, transcribe, subject_zones, check_overlap, soundtrack, setup-asr
+scripts/          doctor, render, qc, media, transcribe, subject_zones, check_overlap, matte, soundtrack, setup-asr
 tests/            pruebas automáticas (material sintético generado al vuelo)
 docs/             resultados técnicos y evidencia de la prueba
 media/ out/       material y renders; ignorados por git
@@ -100,6 +104,7 @@ Ningún servicio de pago contratado. Ninguna credencial utilizada.
 | D-06 | Música original compuesta por código y efectos propios | Sin costo ni licencias de terceros; se adapta a los cortes de cada pieza |
 | D-07 | Marca «ella es RUTH» en `src/theme.ts` | Libro v1.2. La primera prueba, no aprobada, se retiró |
 | D-10 | Las tomas horizontales no se recortan a vertical | Se ven girando el teléfono; un aviso derecho lo indica los primeros 3 s |
+| D-11 | Recorte de la persona con Robust Video Matting | Conserva el cabello. Modelo GPL-3.0: se usa como herramienta local y no se incluye en el repositorio |
 | D-08 | Licencia gratuita de Remotion | Empresa de 2 personas; revisar si supera 3 |
 | D-09 | El repositorio pasará a privado | Decidido; falta hacerlo en la configuración de GitHub |
 
@@ -125,6 +130,6 @@ Ningún servicio de pago contratado. Ninguna credencial utilizada.
 | P3 | Render distribuido | 4 | Volumen real |
 
 ## 9. Próximas acciones
-1. Revisar los dos reels nuevos (uno vertical y uno horizontal).
+1. Revisar la prueba de la fase 2.
 2. Pasar el repositorio a privado.
-3. Enviar el original de cámara en alta resolución, si existe.
+3. Resolver la llegada de originales de cámara sin comprimir.

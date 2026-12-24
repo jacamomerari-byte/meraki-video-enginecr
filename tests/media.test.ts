@@ -101,3 +101,12 @@ test("el control de calidad rechaza una entrega defectuosa", () => {
   assert.equal(r.status, 1);
   for (const name of ["resolución", "fps", "duración", "sin tramos negros"]) assert.match(r.stdout, new RegExp(`FALLA\\s+${name}`));
 });
+
+test("normalize --conform lleva 24 fps a 30 conservando cada fotograma y rechaza otras velocidades", () => {
+  ff("-f", "lavfi", "-i", "testsrc2=s=270x480:r=24:d=1", at("b24.mp4"));
+  ff("-f", "lavfi", "-i", "testsrc2=s=270x480:r=30:d=0.5", at("b30.mp4"));
+  ok(media("normalize", at("b24.mp4"), at("b.mp4"), "--conform", "--restore"));
+  const v = video(at("b.mp4"));
+  assert.deepEqual([v.avg_frame_rate, Number(v.nb_read_frames)], ["30/1", 24]);
+  assert.notEqual(media("normalize", at("b30.mp4"), at("c.mp4"), "--conform").status, 0);
+});

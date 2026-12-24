@@ -16,7 +16,10 @@ description: Diseña y anima gráficos originales en Remotion para Meraki - ilus
    - `card`: pantalla de pausa, 1 a 2 s o lo que exija la lectura, con corte limpio.
    - `band`: título y dibujo arriba, toma completa enmarcada abajo. No recorta manos.
    - `video`: toma completa, con `zoom` opcional (1.04 a 1.10) y `mono`.
-2. Dibujos disponibles en `src/components/Art.tsx`: `match`, `store`, `talk`, `align`, `formats`, `budgets`, `bag`, `funnel`, `plates`, `cargo`, `contrast`, `hub`, `tower`. Los nuevos usan un lienzo de 300x400 y trazo que se dibuja.
+   - `depth`: título entre el fondo y la persona. El recorte sale de `scripts/matte.py`. Texto claro sobre follaje, oscuro sobre cielo; comprobar que la palabra se lee aunque la cabeza tape una parte.
+   - `broll`: toma de apoyo sin audio, 2 a 3 s, colocada sobre la frase que ilustra.
+   - Entrada opcional con `enter` (`src/lib/enter.ts`): `iris` nace de un círculo ya dibujado o de una esquina baja, y `expand` hace crecer la ventana de una franja con `stay`. Solo donde haya una forma u objeto que las justifique; lo demás, corte.
+2. Dibujos disponibles en `src/components/Art.tsx`: `match`, `store`, `talk`, `align`, `formats`, `budgets`, `bag`, `funnel`, `plates`, `cargo`, `contrast`, `hub`, `tower`, `pieces`, `route`. Los nuevos usan un lienzo de 300x400 y trazo que se dibuja.
 3. Animar solo con `useCurrentFrame()` y `tween()` de `src/lib/anim.ts`. Prohibido CSS animado, `Date.now()` y `Math.random()`.
 4. Sincronizar cada `at` con el inicio de la palabra en `captions.json`, pasado al tiempo final.
 5. El acercamiento se ancla a la altura del cabello para no empujar la cabeza hacia el subtítulo.
@@ -27,7 +30,7 @@ Remotion 4, SVG, `src/components/Card.tsx`, `src/components/Band.tsx`, `src/comp
 
 ## Criterios de aceptación
 - El fotograma 0 tiene contenido.
-- Transiciones de 150 a 300 ms que no tapan una frase.
+- Transiciones de 150 a 600 ms que no tapan una frase. La cara es lo último que cubren.
 - Ninguna pantalla inmóvil más de 1 s.
 - La voz continúa sin salto bajo cada pantalla.
 
@@ -36,4 +39,4 @@ Remotion 4, SVG, `src/components/Card.tsx`, `src/components/Band.tsx`, `src/comp
 - `scripts/qc.mjs` detecta pantallas congeladas.
 
 ## Estado
-Verificado en tres reels. Pendiente: collage de fotos de apoyo.
+Verificado en cuatro reels; `depth`, `broll`, `iris` y `expand`, en uno. Pendiente: collage de fotos de apoyo.
