@@ -2,7 +2,7 @@
 
 Documento central del proyecto. Última actualización: 24 de diciembre de 2026.
 
-**Estado: dirección visual rehecha con el libro «ella es RUTH» v1.2; reel piloto aprobado el 22 de diciembre de 2026. Los dos siguientes, aprobados. Fase 2 (calidad de imagen y transiciones) aprobada: prueba en revisión.**
+**Estado: dirección visual rehecha con el libro «ella es RUTH» v1.2; reel piloto aprobado el 22 de diciembre de 2026. Los dos siguientes, aprobados. Fase 2 (calidad de imagen y transiciones) aprobada: prueba con final en voz en off entregada, en espera de aprobación.**
 
 ## 1. Qué es
 Un motor que recibe material desde el iPhone, propone una edición con criterio, la ejecuta en la nube y devuelve un MP4 validado para revisar y aprobar desde el mismo teléfono.
@@ -22,6 +22,7 @@ Un motor que recibe material desde el iPhone, propone una edición con criterio,
 | Texto sin tapar cara ni manos | Verificado por medición en esas tomas |
 | Títulos detrás de la persona, tomas de apoyo, transiciones por forma y por objeto | Verificado en una pieza; falta aprobación |
 | Limpieza y nitidez moderadas para material de 720p | Implementado; no recupera detalle perdido |
+| Final con voz en off grabada aparte: timbre y volumen igualados a la toma, escenas al ritmo de la voz | Verificado en una pieza (controles y transcripción); el ajuste se hizo a mano, sin script en el repositorio |
 | Seguimiento suave del rostro | Pendiente: con 720p, acercar resta nitidez; requiere tomas 4K |
 | Traer originales desde Google Drive | Bloqueado: el conector no descarga archivos de más de 10 MB |
 | Subida directa de material, cola, biblioteca y aprobaciones en una app propia | Pendiente |
